@@ -71,9 +71,11 @@ The flash must be programmed in an external programmer the first time.
 - **Mix and level.** The pulse to triangle/noise balance (R20, R21) and the gain (R24, R25) are calculated, not
   measured. These resistors are easy to change.
 - **Current draw** has not been measured. The fuse holds at 1.1 A.
-- **Case fit** was checked against KiCad's part models. The DIN jack and volume pot have no model, so
-  simple blocks from their datasheet dimensions stand in. The UART socket was not included.
-  Fully seated DIP chips are not modelled either, but there is over 10 mm of room above the sockets.
+- **Case fit** was checked against KiCad's part models. The DIN jack, volume pot and UART
+  socket have no model, so simple blocks stand in: the first two from datasheet dimensions, the socket estimated.
+  Seated DIP chips are not modelled, but there is over 35 mm of room above the sockets.
+- **Volume wiring.** The volume control sits at the front left and the amplifier at the right, so its audio traces run
+  about 60 mm past the clock circuit, over a ground plane. Listen for whine at low volume on the first board.
 
 ## For the firmware
 
@@ -89,15 +91,27 @@ The flash must be programmed in an external programmer the first time.
 | KiCad netlist against the intended circuit | 89 nets, 431 pins, 0 differences |
 | Board design rules, unrouted nets, match with schematic | 0 / 0 / 0 |
 | Case against board, overlap | none |
-| Thinnest sampled case wall | 0.93 mm, between engraved letters on the rear panel |
+| Sliding the board into the base, 8 positions | clear |
+| Thinnest sampled case wall | 0.88 mm, at the edge of the glued rear stripe. The base and shell are 1.0 mm or more |
 
 Two KiCad board rules are relaxed in `project_settings.py`. One spoke is enough on a ground pad, because the
 inner ground plane also connects it. Silkscreen may cross the board edge, because the connectors overhang it.
 
+## Layout
+
+Rev B moved the connectors to match the NES front. Nothing changed electrically, so the memory map is the same.
+
+- Front, left to right: POWER light, button A (cap reads MODE), button B (cap reads SOUND), volume, then MIDI IN
+  with the MIDI light on its left and the STATUS light on its right.
+- Rear: USB-C power, MIDI channel switch, audio out.
+
+NES proportions were taken from the [dimensions.com drawing](https://www.dimensions.com/element/nintendo-entertainment-system-nes)
+and [this photo](https://commons.wikimedia.org/wiki/File:NES-Console-Set.jpg).
+
 ## Part notes
 
-- RV1: Alps RK09K, horizontal, 6.5 mm shaft height, 10k. Buy the 20 mm shaft: the 15 mm one leaves only 5 mm
-  outside the panel. Audio (log) taper feels most even; linear also works.
+- RV1: Alps RK09K, horizontal, 6.5 mm shaft height, 10k. Buy the 20 mm shaft: the 15 mm one
+  is too short for the knob. Audio (log) taper feels most even; linear also works.
 - U10 needs a through-hole PLCC-44 socket. U12 (SOIC-8), F1 and J1 are the surface-mount parts.
 - FB1 is an axial ferrite bead in a resistor footprint.
 

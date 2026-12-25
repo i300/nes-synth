@@ -8,15 +8,16 @@ import pcbnew
 from pcbnew import VECTOR2I, FromMM, ToMM
 HERE = os.path.dirname(os.path.abspath(__file__)); HW = os.path.dirname(HERE)
 FPS = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/'
-W, H, OX, OY = 160.02, 116.078, 50.8, 50.8      # board size and origin on the page
-JX = 145  # audio jack; its footprint carries the notched part of the board edge
+W, H, OX, OY = 160.02, 135.89, 50.8, 50.8      # board size and origin on the page
+JX = 143  # audio jack, rear edge; its footprint carries the notched part of the board edge
 # ref: (x, y, rot) of pad 1 / footprint origin in board coordinates; 'c' = centre of courtyard
 P = {
- # rear edge (y = 0): USB, MIDI, channel switch
- 'J1': (20, 2.825, 180), 'J2': (52, 2.0, 180), 'SW1': (76, 2.4, 270),
- # front edge (y = H): LEDs, buttons, volume, audio jack
- 'D2': (12, H - 4.0, 0), 'D3': (22, H - 4.0, 0), 'D4': (32, H - 4.0, 0),
- 'SW2': (54, H - 3.4, 180), 'SW3': (72, H - 3.4, 180), 'RV1': (117, H - 3.9, 90), 'J3': (JX, H - 4.5, 0),
+ # rear edge (y = 0): USB, channel switch, audio jack
+ 'J1': (20, 2.825, 180), 'SW1': (76, 2.4, 270), 'J3': (JX, 4.5, 180),
+ # front edge (y = H), laid out like an NES: power LED, two buttons and volume on the left, MIDI port on the right.
+ # The buttons sit back from the edge to leave room for the printed caps.
+ 'D4': (10.23, H - 4.0, 0), 'SW2': (25.75, H - 7.2, 180), 'SW3': (45.75, H - 7.2, 180), 'RV1': (63.5, H - 3.9, 90),
+ 'D2': (119.23, H - 4.0, 0), 'J2': (133.5, H - 2.0, 0), 'D3': (145.23, H - 4.0, 0),
  # bus chips
  'U10': (28, 32, 0), 'U4': (50.8, 28, 0), 'U3': (74.93, 28, 0), 'U2': (99.06, 28, 0), 'U1': (138.43, 74, 180),
  # logic
@@ -25,26 +26,26 @@ P = {
 CEN = {
  'X2': (20, 63, 0), 'R7': (32, 60, 0), 'RN1': (22, 72.5, 0), 'U13': (43, 61, 0), 'SW4': (40, 69.5, 0),
  'F1': (31, 5, 0), 'R1': (9.9, 8, 90), 'R2': (13.0, 8, 90), 'C1': (31, 11, 0),
- 'R5': (70, 16.5, 0), 'D1': (70, 20.2, 0), 'U11': (87, 17, 90), 'R6': (99, 18, 0),
+ 'R5': (119, 112.5, 0), 'D1': (119, 108.5, 0), 'U11': (133, 110.5, 90), 'R6': (146, 112.5, 0),
  'Y1': (85, 88, 90), 'R8': (85, 80, 0), 'C20': (90.5, 85.5, 90), 'C21': (90.5, 92.8, 90), 'R9': (81.5, 96, 0), 'X1': (98.5, 85, 0), 'JP1': (98, 95.5, 90), 'R10': (108, 81, 90),
  'JP2': (106, 72, 0),
- 'R11': (12, 104.5, 0), 'R12': (24.5, 104.5, 0), 'R13': (37, 104.5, 0),
+ 'R11': (113, 124, 90), 'R12': (154.5, 118, 90), 'R13': (11.5, 121, 0),
  'R14': (118, 18, 0), 'R17': (130, 18, 0), 'R15': (118, 14.5, 0), 'R16': (130, 14.5, 0), 'R18': (118, 11, 0), 'R19': (130, 11, 0),
  # decoupling, next to supply pins
  'C3': (117, 74, 90), 'C4': (110, 24, 0), 'C5': (86, 24, 0), 'C6': (62, 24, 0), 'C7': (46, 76, 0), 'C8': (16, 76, 0), 'C9': (31, 76, 0),
- 'C10': (76, 76, 0), 'C11': (61, 76, 0), 'C12': (28, 24.3, 0), 'C13': (92.5, 9.5, 0),
+ 'C10': (76, 76, 0), 'C11': (61, 76, 0), 'C12': (28, 24.3, 0), 'C13': (146, 108, 0),
  # audio
  'R3': (145, 69.5, 90), 'R4': (149, 69.5, 90), 'R20': (128, 79.3, 0), 'R21': (128, 82.6, 0), 'C15': (118, 82.5, 0),
  'C16': (111, 90.5, 90), 'C17': (115, 90.5, 90), 'R22': (123, 89, 0), 'R23': (123, 92.5, 0), 'U12': (136, 91, 0),
  'R24': (134, 86.2, 0), 'C19': (146, 86.8, 0), 'R25': (134, 97, 0), 'C22': (145, 91, 0), 'C18': (125.5, 97, 0),
  'FB1': (152, 58, 90), 'C2': (152, 48, 0), 'C14': (143, 95, 0),
  'C23': (143, 80.5, 0), 'C24': (153, 80.5, 0), 'R26': (153, 95, 90), 'R27': (156.5, 95, 90),
- 'TP1': (152, 14, 0), 'TP2': (146, 30, 0), 'TP3': (112, 98.5, 0), 'TP4': (46.5, 70, 0),
+ 'TP1': (100, 14, 0), 'TP2': (146, 30, 0), 'TP3': (112, 98.5, 0), 'TP4': (46.5, 70, 0),
  'H1': (4.5, 4.5, 0), 'H2': (W - 4.5, 4.5, 0), 'H3': (4.5, H - 4.5, 0), 'H4': (W - 4.5, H - 4.5, 0),
 }
 REFPOS = {  # reference text offset from the courtyard centre, where the centre is occupied
  'C1': (5, 0), 'C2': (0, -4.4), 'C15': (-5, 0), 'C23': (-5.6, 3), 'C24': (0, 5.2), 'JP1': (0, 2.8), 'JP2': (-3.2, 0), 'RN1': (-13.6, 0), 'U13': (0, 3.6),
- 'TP1': (0, 2.4), 'TP2': (0, 2.4), 'TP3': (0, 2.4), 'TP4': (0, 2.4), 'J3': (0, -2.2), 'RV1': (0, -5.6), 'SW2': (0, -4.6), 'SW3': (0, -4.6)}
+ 'TP1': (0, 2.4), 'TP2': (0, 2.4), 'TP3': (0, 2.4), 'TP4': (0, 2.4), 'J3': (0, 2.2), 'RV1': (0, -5.6), 'SW2': (0, -5.6), 'SW3': (0, -5.6)}
 WIDE = {'VBUS': 0.8, '+5VA': 0.5}
 PLANE = {'GND': 0.4, '+5V': 0.4}
 mm = lambda x, y: VECTOR2I(FromMM(x + OX), FromMM(y + OY))
@@ -57,7 +58,7 @@ def main():
     b.SetLayerName(pcbnew.In1_Cu, 'GND.Cu'); b.SetLayerName(pcbnew.In2_Cu, 'PWR.Cu')
     b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER); b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
     ds = b.GetDesignSettings(); ds.SetBoardThickness(FromMM(1.6)); ds.m_TrackMinWidth = FromMM(0.2); ds.m_MinClearance = FromMM(0.15)
-    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision('A')
+    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision('B')
     root = ET.parse(HW + '/build/net.xml').getroot(); nets, padnet = {}, {}
     for n in root.find('nets'):
         ni = pcbnew.NETINFO_ITEM(b, n.get('name')); b.Add(ni); nets[n.get('name')] = ni
@@ -88,7 +89,7 @@ def main():
     R = 3
     def edge(s):
         s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(FromMM(0.1)); b.Add(s)
-    for x1, y1, x2, y2 in ((R, 0, W - R, 0), (W, R, W, H - R), (W - R, H, JX + 6.5, H), (JX - 6.5, H, R, H), (0, H - R, 0, R)):
+    for x1, y1, x2, y2 in ((R, 0, JX - 6.5, 0), (JX + 6.5, 0, W - R, 0), (W, R, W, H - R), (W - R, H, R, H), (0, H - R, 0, R)):
         s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT); s.SetStart(mm(x1, y1)); s.SetEnd(mm(x2, y2)); edge(s)
     q = R * (1 - math.sqrt(.5))
     for a, m, e in (((0, R), (q, q), (R, 0)), ((W - R, 0), (W - q, q), (W, R)), ((W, H - R), (W - q, H - q), (W - R, H)), ((R, H), (q, H - q), (0, H - R))):
@@ -98,7 +99,7 @@ def main():
         o.SetTextThickness(FromMM(max(0.15, size * .15))); o.SetTextAngleDegrees(rot); b.Add(o)
         if layer == pcbnew.B_SilkS: o.SetMirrored(True)
     for a in SILK: text(*a)
-    text('NES-MIDI rev A', 92, 106, 2, 0, pcbnew.B_SilkS)
+    text('NES-MIDI rev B', 80, 112, 2, 0, pcbnew.B_SilkS)
     b.BuildListOfNets()
     if 'place' not in sys.argv: route(b, nets)
     for layer, net in ((pcbnew.In1_Cu, 'GND'), (pcbnew.In2_Cu, '+5V'), (pcbnew.F_Cu, 'GND'), (pcbnew.B_Cu, 'GND')):
@@ -140,6 +141,6 @@ def route(b, nets):
             t = pcbnew.PCB_VIA(b); t.SetPosition(mm(float(a[2]), float(a[3]))); t.SetWidth(FromMM(0.7)); t.SetDrill(FromMM(0.35))
         t.SetNet(nets[a[1]]); b.Add(t)
 
-SILK = [('USB-C 5V', 20, 10.6), ('MIDI IN', 52, 17.6), ('MIDI CH', 91, 4), ('MIDI', 13.3, 101.5), ('STATUS', 23.3, 101.5), ('POWER', 33.3, 101.5),
-        ('BUTTON A', 51.8, 102.6), ('BUTTON B', 69.8, 102.6), ('VOLUME', 119.5, 101), ('AUDIO OUT', 146, 101.8), ('NES-MIDI  rev A', 134, 7, 1.8)]
+SILK = [('USB-C 5V', 20, 10.6), ('MIDI CH', 72, 17), ('AUDIO OUT', 143, 17.5), ('POWER', 11.5, 125), ('BUTTON A', 23.5, 116), ('BUTTON B', 43.5, 116),
+        ('VOLUME', 66, 118), ('MIDI IN', 133.5, 118), ('MIDI', 120.5, 126), ('STATUS', 146.5, 125), ('NES-MIDI  rev B', 107, 6, 1.8)]
 if __name__ == '__main__': main()

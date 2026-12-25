@@ -1,8 +1,10 @@
 """Turn each printed part the way it should sit on the print bed, then check the mesh.
 Reads build/stl/*.stl (assembled position), writes stl/*.stl. Called by build.sh."""
 import struct, collections, sys
-TURN = {'base': lambda x, y, z: (x, y, z), 'lid': lambda x, y, z: (x, -y, -z),
-        'front-panel': lambda x, y, z: (x, z, -y), 'rear-panel': lambda x, y, z: (x, -z, y)}
+face_up = lambda x, y, z: (x, z, -y)          # front face (-y) up
+TURN = {'base': lambda x, y, z: (x, y, z), 'top-shell': lambda x, y, z: (x, -y, -z), 'rear-panel': lambda x, y, z: (x, -z, y),
+        'port-plate': face_up, 'front-stripe': lambda x, y, z: (y, z, x), 'rear-stripe': lambda x, y, z: (x, y, z),
+        'button-a': face_up, 'button-b': face_up, 'volume-knob': face_up}
 bad = 0
 for part, turn in TURN.items():
     raw = open('build/stl/%s.stl' % part, 'rb').read(); n = struct.unpack_from('<I', raw, 80)[0]
