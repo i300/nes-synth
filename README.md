@@ -7,7 +7,7 @@ UART on its bus, plays the notes on its built-in sound hardware, and drives a 3.
 
 | | |
 |---|---|
-| Status | Design complete on paper, **not yet built or tested**. No firmware yet, so a finished board would be silent. |
+| Status | Design complete on paper, **not yet built or tested**. The [firmware](firmware/README.md) is written and passes its tests in emulation. |
 | Board | 160 x 116 mm, 4 layers, nearly all through-hole. KiCad 10: `hardware/nes-midi.kicad_pro` |
 | Case | 167 x 125 x 35 mm, 4 printed parts. SolidCraft: `enclosure/nes-midi-enclosure.sc` |
 | Power | 5 V from USB-C (power only, no data) |
@@ -35,6 +35,7 @@ Every salvaged chip sits in a socket; the crystal is soldered. New parts are in 
 |---|---|
 | `docs/design.md` | How the circuit works, memory map, jumpers, bring-up, open questions, sources |
 | `docs/schematic.pdf` | Schematic |
+| `firmware/` | The program for the CPU, ready to flash (`nes-midi.bin`), its tests and manual |
 | `hardware/fab/` | Gerbers and drill files (zip), BOM, placement file |
 | `hardware/scripts/` | The generators: `gen_schematic.py` defines every connection, `gen_board.py` the placement |
 | `enclosure/stl/` | Print files |
