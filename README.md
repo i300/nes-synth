@@ -11,7 +11,7 @@ were, and MIDI IN in the black band where the controllers plugged in.
 | | |
 |---|---|
 | Status | Design complete on paper, **not yet built or tested**. The [firmware](firmware/README.md) is written and passes its tests in emulation. |
-| Board | 160 x 136 mm, 4 layers, nearly all through-hole. KiCad 10: `hardware/nes-midi.kicad_pro` |
+| Board | 160 x 136 mm, 4 layers, all through-hole, no surface-mount parts. KiCad 10: `hardware/nes-midi.kicad_pro` |
 | Case | 184 x 149 x 64 mm, 9 printed parts. SolidCraft: `enclosure/nes-style-case.sc` |
 | Power | 5 V from USB-C (power only, no data) |
 

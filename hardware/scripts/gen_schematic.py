@@ -54,8 +54,8 @@ CUSTOM = [
    [(2 + i, 'D%d' % i, B) for i in range(8)] + [None,(31,'A0',I),(30,'A1',I),(29,'A2',I),None,(14,'CS0',I),(15,'CS1',I),(16,'~{CS2}',I),(24,'~{RD1}',I),(25,'RD2',I),(20,'~{WR1}',I),(21,'WR2',I),(28,'~{ADS}',I),(39,'MR',I),(33,'INTRPT',O)],
    [(18,'XIN',I),(19,'XOUT',O),(17,'~{BAUDOUT}',O),(10,'RCLK',I),None,(11,'SIN',I),(13,'SOUT',O),None,(40,'~{CTS}',I),(41,'~{DSR}',I),(42,'~{DCD}',I),(43,'~{RI}',I),(36,'~{RTS}',O),(37,'~{DTR}',O),(38,'~{OUT1}',O),(35,'~{OUT2}',O),(26,'DDIS',O),(27,'~{TXRDY}',O),(32,'~{RXRDY}',O),(1,'NC',N),(12,'NC',N),(23,'NC',N),(34,'NC',N)],
    [(44,'VCC',P)], [(22,'VSS',P)]),
- box_symbol('TPA6111A2D', 'U', '150 mW stereo headphone amplifier, SOIC-8', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'https://www.ti.com/lit/ds/symlink/tpa6111a2.pdf',
-   [(2,'IN1-',I),(6,'IN2-',I),None,(3,'BYPASS','passive'),(5,'SHUTDOWN',I)], [(1,'VO1',O),(7,'VO2',O)], [(8,'VDD',P)], [(4,'GND',P)], 20.32),
+ box_symbol('TLV4112IP', 'U', 'Dual 300 mA op amp used as headphone amplifier, DIP-8', 'Package_DIP:DIP-8_W7.62mm_Socket', 'https://www.ti.com/lit/ds/symlink/tlv4112.pdf',
+   [(2,'1IN-',I),(6,'2IN-',I),None,(3,'1IN+',I),(5,'2IN+',I)], [(1,'1OUT',O),(7,'2OUT',O)], [(8,'VDD',P)], [(4,'GND',P)], 20.32),
 ]
 
 # ---------------------------------------------------------------- library access
@@ -157,14 +157,14 @@ for i,(ref,rr,k,v) in enumerate((('D2','R11','LED0','MIDI (green)'),('D3','R12',
 for i,(ref,net,rail) in enumerate((('R14','M2','GND'),('R15','OUT0','GND'),('R16','OUT1','GND'),('R17','RW','+5V'),('R18','nOE1','+5V'),('R19','nOE2','+5V'))):
     R(ref,'10k',*((net,rail) if rail=='GND' else (rail,net)),60.96+i*17.78,358.14)
 # --- power
-add('J1','Connector','USB_C_Receptacle_PowerOnly_6P','USB-C 5V IN','Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal',{'A5':'CC1','B5':'CC2','A9':'VBUS','B9':'VBUS','A12':'GND','B12':'GND','SH':'GND'},[(1,414.02,226.06,0)])
+add('J1','Connector','USB_C_Receptacle_USB2.0_16P','USB-C 5V IN','Connector_USB:USB_C_Receptacle_GCT_USB4085',{**{p:'VBUS' for p in ('A4','A9','B4','B9')},**{p:'GND' for p in ('A1','A12','B1','B12','SH')},'A5':'CC1','B5':'CC2',**{p:None for p in ('A6','A7','A8','B6','B7','B8')}},[(1,414.02,227.33,0)])
 R('R1','5.1k','CC1','GND',439.42,241.3); R('R2','5.1k','CC2','GND',449.58,241.3)
-add('F1','Device','Polyfuse','MF-MSMF110-2 1.1A hold','Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder',{1:'VBUS',2:'+5V'},[(1,467.36,218.44,90)])
+add('F1','Device','Polyfuse','MF-RHT100 1A hold','Fuse:Fuse_Bourns_MF-RHT100',{1:'VBUS',2:'+5V'},[(1,467.36,218.44,90)])
 add('FB1','Device','FerriteBead','Ferrite bead, axial',R_,{1:'+5V',2:'+5VA'},[(1,546.1,218.44,90)])
 E10='Capacitor_THT:CP_Radial_D6.3mm_P2.50mm'; E22='Capacitor_THT:CP_Radial_D8.0mm_P3.50mm'
 Cap('C1','47u 16V','+5V','GND',497.84,220.98,0,(),E10)
 Cap('C2','100u 16V','+5VA','GND',563.88,226.06,0,(),E10)
-for i in range(12): Cap('C%d'%(3+i),'100n','+5V' if i<11 else '+5VA','GND',408.94+i*14.224//1.27*1.27,262.89)
+for i in range(12): Cap('C%d'%(3+i),'100n','+5V' if i<11 else '+5VA','GND',408.94+i*14.224//1.27*1.27,270.51)
 # --- audio
 ax, ay = 218.44+186.69, 322.58
 ax = round(ax/1.27)*1.27
@@ -174,11 +174,14 @@ Cap('C15','10u 16V','MIX','POT_TOP',ax+31.75,ay+10.16,90,(1,2),E10)
 add('RV1','Device','R_Potentiometer','10k log','Potentiometer_THT:Potentiometer_Alps_RK09K_Single_Horizontal',{1:'GND',2:'WIPER',3:'POT_TOP'},[(1,ax+40.64,ay+13.97,180)])
 Cap('C16','1u','WIPER','INL_C',ax+58.42,ay+7.62,90,(1,2)); Cap('C17','1u','WIPER','INR_C',ax+58.42,ay+22.86,90,(1,2))
 R('R22','10k','INL_C','IN1-',ax+71.12,ay+7.62,90,(1,)); R('R23','10k','INR_C','IN2-',ax+71.12,ay+22.86,90,(1,))
-add('U12','nes-midi','TPA6111A2D','TPA6111A2DR','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',{2:'IN1-',6:'IN2-',3:'BYP',5:'RST',1:'AMP_L',7:'AMP_R',8:'+5VA',4:'GND'},[(1,ax+111.76,ay+13.97,0)])
-Cap('C18','1u','BYP','GND',ax+90.17,ay+38.1)
+add('U12','nes-midi','TLV4112IP','TLV4112IP',DIP%(8,'7.62'),{2:'IN1-',6:'IN2-',3:'BIAS',5:'BIAS',1:'AMP_L',7:'AMP_R',8:'+5VA',4:'GND'},[(1,ax+111.76,ay+13.97,0)])
+# half-supply bias; the large capacitor ramps it slowly, which keeps the power-on thump small
+R('R28','100k','+5VA','BIAS',ax+68.58,ay+38.1); R('R29','100k','BIAS','GND',ax+80.01,ay+38.1)
+R('R30','10','AMP_L','DRV_L',ax+137.16,ay-7.62,90); R('R31','10','AMP_R','DRV_R',ax+137.16,ay+22.86,90)
+Cap('C18','10u 16V','BIAS','GND',ax+91.44,ay+38.1,0,(),E10)
 R('R24','100k','IN1-','AMP_L',ax+111.76,ay-11.43,90); Cap('C19','100p','IN1-','AMP_L',ax+111.76,ay-19.05,90)
 R('R25','100k','IN2-','AMP_R',ax+111.76,ay+39.37,90); Cap('C22','100p','IN2-','AMP_R',ax+111.76,ay+46.99,90)
-Cap('C23','220u 10V','AMP_L','OUT_L',ax+148.59,ay,90,(),E22); Cap('C24','220u 10V','AMP_R','OUT_R',ax+148.59,ay+15.24,90,(),E22)
+Cap('C23','220u 10V','DRV_L','OUT_L',ax+148.59,ay,90,(),E22); Cap('C24','220u 10V','DRV_R','OUT_R',ax+148.59,ay+15.24,90,(),E22)
 R('R26','1k','OUT_L','GND',ax+139.7,ay+38.1); R('R27','1k','OUT_R','GND',ax+157.48,ay+38.1)
 add('J3','Connector_Audio','AudioJack3','AUDIO OUT 3.5mm','Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal',{'S':'GND','T':'OUT_L','R':'OUT_R'},[(1,ax+148.59,ay-20.32,0)])
 for i,(n,net) in enumerate((('TP1','GND'),('TP2','M2'),('TP3','CPU_CLK'),('TP4','nRST'))):
@@ -284,7 +287,7 @@ def main():
             if p in (a, b): continue
             if min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1]): cnt[p] += 2
     out = ['(kicad_sch\n\t(version 20250114)\n\t(generator "eeschema")\n\t(generator_version "9.0")\n\t(uuid "%s")\n\t(paper "A2")' % ROOT,
-      '\t(title_block (title "NES CPU MIDI Synthesizer") (rev "B") (company "nes-midi") (comment 1 "MIDI in, RP2A03 sound, 3.5 mm audio out") (comment 2 "Generated by hardware/scripts/gen_schematic.py"))', '\t(lib_symbols']
+      '\t(title_block (title "NES CPU MIDI Synthesizer") (rev "C") (company "nes-midi") (comment 1 "MIDI in, RP2A03 sound, 3.5 mm audio out") (comment 2 "Generated by hardware/scripts/gen_schematic.py"))', '\t(lib_symbols']
     body2 = []
     for key in [k_ for k_ in used if len(k_) == 2]:
         lib, sym = key; b = libsym(lib, sym).replace('(symbol "%s"' % sym, '(symbol "%s:%s"' % (lib, sym), 1); body2.append('\t\t' + b)

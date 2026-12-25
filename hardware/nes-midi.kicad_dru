@@ -1,0 +1,5 @@
+(version 1)
+# The through-hole USB-C connector has pads 0.85 mm apart, which leaves 0.15 mm between them.
+(rule "USB-C pin spacing"
+  (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+  (constraint clearance (min 0.15mm)))

@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
 KI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
-OUT=nes-style-case.sc
-if [ -e ".~$OUT.lock" ]; then echo "$OUT is open in SolidCraft. Close it first, or your edits there could be lost."; exit 1; fi
+OUT=${OUT:-nes-style-case.sc}   # set OUT to check the fit without touching a case file that is open
+if [ -e "$(dirname "$OUT")/.~$(basename "$OUT").lock" ]; then echo "$OUT is open in SolidCraft. Close it first, or your edits there could be lost."; exit 1; fi
 mkdir -p build/stl stl
 if [ ../hardware/nes-midi.kicad_pcb -nt pcb-reference.step ]; then
   "$KI" pcb export step --force --subst-models --drill-origin -o pcb-reference.step ../hardware/nes-midi.kicad_pcb >/dev/null

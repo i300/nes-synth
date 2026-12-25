@@ -598,16 +598,26 @@
   }
  },
  "J1": {
-  "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal",
+  "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4085",
   "value": "USB-C 5V IN",
   "nets": {
+   "A4": "VBUS",
+   "A9": "VBUS",
+   "B4": "VBUS",
+   "B9": "VBUS",
+   "A1": "GND",
+   "A12": "GND",
+   "B1": "GND",
+   "B12": "GND",
+   "SH": "GND",
    "A5": "CC1",
    "B5": "CC2",
-   "A9": "VBUS",
-   "B9": "VBUS",
-   "A12": "GND",
-   "B12": "GND",
-   "SH": "GND"
+   "A6": null,
+   "A7": null,
+   "A8": null,
+   "B6": null,
+   "B7": null,
+   "B8": null
   }
  },
  "R1": {
@@ -627,8 +637,8 @@
   }
  },
  "F1": {
-  "fp": "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
-  "value": "MF-MSMF110-2 1.1A hold",
+  "fp": "Fuse:Fuse_Bourns_MF-RHT100",
+  "value": "MF-RHT100 1A hold",
   "nets": {
    "1": "VBUS",
    "2": "+5V"
@@ -836,24 +846,56 @@
   }
  },
  "U12": {
-  "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-  "value": "TPA6111A2DR",
+  "fp": "Package_DIP:DIP-8_W7.62mm_Socket",
+  "value": "TLV4112IP",
   "nets": {
    "2": "IN1-",
    "6": "IN2-",
-   "3": "BYP",
-   "5": "RST",
+   "3": "BIAS",
+   "5": "BIAS",
    "1": "AMP_L",
    "7": "AMP_R",
    "8": "+5VA",
    "4": "GND"
   }
  },
- "C18": {
-  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
-  "value": "1u",
+ "R28": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "100k",
   "nets": {
-   "1": "BYP",
+   "1": "+5VA",
+   "2": "BIAS"
+  }
+ },
+ "R29": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "100k",
+  "nets": {
+   "1": "BIAS",
+   "2": "GND"
+  }
+ },
+ "R30": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10",
+  "nets": {
+   "1": "AMP_L",
+   "2": "DRV_L"
+  }
+ },
+ "R31": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10",
+  "nets": {
+   "1": "AMP_R",
+   "2": "DRV_R"
+  }
+ },
+ "C18": {
+  "fp": "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
+  "value": "10u 16V",
+  "nets": {
+   "1": "BIAS",
    "2": "GND"
   }
  },
@@ -893,7 +935,7 @@
   "fp": "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
   "value": "220u 10V",
   "nets": {
-   "1": "AMP_L",
+   "1": "DRV_L",
    "2": "OUT_L"
   }
  },
@@ -901,7 +943,7 @@
   "fp": "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
   "value": "220u 10V",
   "nets": {
-   "1": "AMP_R",
+   "1": "DRV_R",
    "2": "OUT_R"
   }
  },

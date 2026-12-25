@@ -13,7 +13,7 @@ JX = 143  # audio jack, rear edge; its footprint carries the notched part of the
 # ref: (x, y, rot) of pad 1 / footprint origin in board coordinates; 'c' = centre of courtyard
 P = {
  # rear edge (y = 0): USB, channel switch, audio jack
- 'J1': (20, 2.825, 180), 'SW1': (76, 2.4, 270), 'J3': (JX, 4.5, 180),
+ 'J1': (22.914, 6.1, 180), 'SW1': (76, 2.4, 270), 'J3': (JX, 4.5, 180),
  # front edge (y = H), laid out like an NES: power LED, two buttons and volume on the left, MIDI port on the right.
  # The buttons sit back from the edge to leave room for the printed caps.
  'D4': (10.23, H - 4.0, 0), 'SW2': (25.75, H - 7.2, 180), 'SW3': (45.75, H - 7.2, 180), 'RV1': (63.5, H - 3.9, 90),
@@ -25,7 +25,7 @@ P = {
 }
 CEN = {
  'X2': (20, 63, 0), 'R7': (32, 60, 0), 'RN1': (22, 72.5, 0), 'U13': (43, 61, 0), 'SW4': (40, 69.5, 0),
- 'F1': (31, 5, 0), 'R1': (9.9, 8, 90), 'R2': (13.0, 8, 90), 'C1': (31, 11, 0),
+ 'F1': (33, 4, 0), 'R1': (9.9, 8, 90), 'R2': (13.0, 8, 90), 'C1': (33, 11, 0),
  'R5': (119, 112.5, 0), 'D1': (119, 108.5, 0), 'U11': (133, 110.5, 90), 'R6': (146, 112.5, 0),
  'Y1': (85, 88, 90), 'R8': (85, 80, 0), 'C20': (90.5, 85.5, 90), 'C21': (90.5, 92.8, 90), 'R9': (81.5, 96, 0), 'X1': (98.5, 85, 0), 'JP1': (98, 95.5, 90), 'R10': (108, 81, 90),
  'JP2': (106, 72, 0),
@@ -35,18 +35,19 @@ CEN = {
  'C3': (117, 74, 90), 'C4': (110, 24, 0), 'C5': (86, 24, 0), 'C6': (62, 24, 0), 'C7': (46, 76, 0), 'C8': (16, 76, 0), 'C9': (31, 76, 0),
  'C10': (76, 76, 0), 'C11': (61, 76, 0), 'C12': (28, 24.3, 0), 'C13': (146, 108, 0),
  # audio
- 'R3': (145, 69.5, 90), 'R4': (149, 69.5, 90), 'R20': (128, 79.3, 0), 'R21': (128, 82.6, 0), 'C15': (118, 82.5, 0),
- 'C16': (111, 90.5, 90), 'C17': (115, 90.5, 90), 'R22': (123, 89, 0), 'R23': (123, 92.5, 0), 'U12': (136, 91, 0),
- 'R24': (134, 86.2, 0), 'C19': (146, 86.8, 0), 'R25': (134, 97, 0), 'C22': (145, 91, 0), 'C18': (125.5, 97, 0),
- 'FB1': (152, 58, 90), 'C2': (152, 48, 0), 'C14': (143, 95, 0),
+ 'R3': (145, 69.5, 90), 'R4': (149, 69.5, 90), 'R20': (128, 79.3, 0), 'R21': (128, 82.6, 0), 'C15': (116.6, 82.5, 0),
+ 'C16': (111, 90.5, 90), 'C17': (115, 90.5, 90), 'R22': (122.5, 89.6, 0), 'R23': (122.5, 93, 0), 'U12': (136, 92.5, 90),
+ 'R24': (125, 86.1, 0), 'C19': (146, 87.3, 0), 'R25': (122.5, 96.4, 0), 'C22': (147, 91, 0), 'C18': (125, 102.3, 0),
+ 'R28': (134.8, 100, 0), 'R29': (134.8, 103.2, 0), 'R30': (146.2, 100.4, 0), 'R31': (146.2, 103.6, 0),
+ 'FB1': (152, 58, 90), 'C2': (152, 48, 0), 'C14': (147, 95, 0),
  'C23': (143, 80.5, 0), 'C24': (153, 80.5, 0), 'R26': (153, 95, 90), 'R27': (156.5, 95, 90),
  'TP1': (100, 14, 0), 'TP2': (146, 30, 0), 'TP3': (112, 98.5, 0), 'TP4': (46.5, 70, 0),
  'H1': (4.5, 4.5, 0), 'H2': (W - 4.5, 4.5, 0), 'H3': (4.5, H - 4.5, 0), 'H4': (W - 4.5, H - 4.5, 0),
 }
 REFPOS = {  # reference text offset from the courtyard centre, where the centre is occupied
- 'C1': (5, 0), 'C2': (0, -4.4), 'C15': (-5, 0), 'C23': (-5.6, 3), 'C24': (0, 5.2), 'JP1': (0, 2.8), 'JP2': (-3.2, 0), 'RN1': (-13.6, 0), 'U13': (0, 3.6),
+ 'C1': (5, 0), 'C2': (0, -4.4), 'C15': (-5, 0), 'C18': (-5, 0), 'C23': (-5.6, 3), 'C24': (0, 5.2), 'JP1': (0, 2.8), 'JP2': (-3.2, 0), 'RN1': (-13.6, 0), 'U13': (0, 3.6),
  'TP1': (0, 2.4), 'TP2': (0, 2.4), 'TP3': (0, 2.4), 'TP4': (0, 2.4), 'J3': (0, 2.2), 'RV1': (0, -5.6), 'SW2': (0, -5.6), 'SW3': (0, -5.6)}
-WIDE = {'VBUS': 0.8, '+5VA': 0.5}
+WIDE = {'VBUS': 0.5, '+5VA': 0.5}
 PLANE = {'GND': 0.4, '+5V': 0.4}
 mm = lambda x, y: VECTOR2I(FromMM(x + OX), FromMM(y + OY))
 snap = lambda v: round(v / 0.254) * 0.254
@@ -58,7 +59,7 @@ def main():
     b.SetLayerName(pcbnew.In1_Cu, 'GND.Cu'); b.SetLayerName(pcbnew.In2_Cu, 'PWR.Cu')
     b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER); b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
     ds = b.GetDesignSettings(); ds.SetBoardThickness(FromMM(1.6)); ds.m_TrackMinWidth = FromMM(0.2); ds.m_MinClearance = FromMM(0.15)
-    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision('B')
+    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision('C')
     root = ET.parse(HW + '/build/net.xml').getroot(); nets, padnet = {}, {}
     for n in root.find('nets'):
         ni = pcbnew.NETINFO_ITEM(b, n.get('name')); b.Add(ni); nets[n.get('name')] = ni
@@ -99,7 +100,7 @@ def main():
         o.SetTextThickness(FromMM(max(0.15, size * .15))); o.SetTextAngleDegrees(rot); b.Add(o)
         if layer == pcbnew.B_SilkS: o.SetMirrored(True)
     for a in SILK: text(*a)
-    text('NES-MIDI rev B', 80, 112, 2, 0, pcbnew.B_SilkS)
+    text('NES-MIDI rev C', 80, 112, 2, 0, pcbnew.B_SilkS)
     b.BuildListOfNets()
     if 'place' not in sys.argv: route(b, nets)
     for layer, net in ((pcbnew.In1_Cu, 'GND'), (pcbnew.In2_Cu, '+5V'), (pcbnew.F_Cu, 'GND'), (pcbnew.B_Cu, 'GND')):
@@ -133,14 +134,23 @@ def route(b, nets):
         if rc: raise SystemExit('router left conflicts or unrouted nets')
         open(keyfile, 'w').write(key)
     layer = {0: pcbnew.F_Cu, 1: pcbnew.B_Cu}
-    for line in open(out):
-        a = line.split()
+    rows = [line.split() for line in open(out)]
+    # split tracks where another track of the same net joins midway, so that every joint is at a track end
+    ends = {(r[1], r[2], float(r[k]), float(r[k + 1])) for r in rows if r[0] == 'S' for k in (3, 5)}
+    def split(r):
+        if r[0] != 'S': return [r]
+        x1, y1, x2, y2 = map(float, r[3:7]); L = math.hypot(x2 - x1, y2 - y1)
+        cuts = sorted((math.hypot(x - x1, y - y1), x, y) for n, l, x, y in ends if n == r[1] and l == r[2]
+                      and abs(math.hypot(x - x1, y - y1) + math.hypot(x - x2, y - y2) - L) < 1e-6)
+        return [r[:3] + [a[1], a[2], c[1], c[2], r[7]] for a, c in zip(cuts, cuts[1:]) if c[0] - a[0] > 1e-3]
+    rows = [q for r in rows for q in split(r)]
+    for a in rows:
         if a[0] == 'S':
             x1, y1, x2, y2, w = map(float, a[3:]); t = pcbnew.PCB_TRACK(b); t.SetStart(mm(x1, y1)); t.SetEnd(mm(x2, y2)); t.SetWidth(FromMM(w)); t.SetLayer(layer[int(a[2])])
         else:
             t = pcbnew.PCB_VIA(b); t.SetPosition(mm(float(a[2]), float(a[3]))); t.SetWidth(FromMM(0.7)); t.SetDrill(FromMM(0.35))
         t.SetNet(nets[a[1]]); b.Add(t)
 
-SILK = [('USB-C 5V', 20, 10.6), ('MIDI CH', 72, 17), ('AUDIO OUT', 143, 17.5), ('POWER', 11.5, 125), ('BUTTON A', 23.5, 116), ('BUTTON B', 43.5, 116),
-        ('VOLUME', 66, 118), ('MIDI IN', 133.5, 118), ('MIDI', 120.5, 126), ('STATUS', 146.5, 125), ('NES-MIDI  rev B', 107, 6, 1.8)]
+SILK = [('USB-C 5V', 20, 12), ('MIDI CH', 72, 17), ('AUDIO OUT', 143, 17.5), ('POWER', 11.5, 125), ('BUTTON A', 23.5, 116), ('BUTTON B', 43.5, 116),
+        ('VOLUME', 66, 118), ('MIDI IN', 133.5, 118), ('MIDI', 120.5, 126), ('STATUS', 146.5, 125), ('NES-MIDI  rev C', 107, 6, 1.8)]
 if __name__ == '__main__': main()

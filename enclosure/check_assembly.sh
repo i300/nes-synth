@@ -10,7 +10,7 @@ y, z = map(float, sys.argv[1:]); case = ["Base", "Button A", "Button B", "Port p
 print(json.dumps({"commands": [{"command": "solid.move", "params": {"bodies": case, "translate": [0, -y, -z]}},
                                {"command": "inspect.interference", "params": {"bodies": case, "against": "*"}}]}))
 PY
-  "$SC" run build/slide/$1_$2.json --in nes-style-case.sc --results --json-out build/slide/$1_$2.out --quiet 2>build/slide/$1_$2.err
+  "$SC" run build/slide/$1_$2.json --in ${OUT:-nes-style-case.sc} --results --json-out build/slide/$1_$2.out --quiet 2>build/slide/$1_$2.err
   python3 - "$1" "$2" <<'PY'
 import json, sys
 y, z = sys.argv[1:]; r = json.load(open('build/slide/%s_%s.out' % (y, z))); r = (r['results'] if isinstance(r, dict) else r)[-1]; r = r.get('result', r)
