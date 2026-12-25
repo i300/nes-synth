@@ -138,6 +138,36 @@ check('programs 0-15: waveforms', [r.regs(S + p * 200 + 90)[0x4000] >> 6 for p i
 env = [[r.vol(0, S + p * 200 + t) for t in (10, 60, 115)] for p in (0, 4, 8, 12)]
 check('programs 0-15: envelopes', env[0] == [15] * 3 and env[1][0] >= env[1][2] > 5 and env[2][0] - env[2][2] >= 4 and env[3][0] < env[3][2], env)
 
+# ---- sound controllers: CC 70-76, 79
+def when(r, v, a, b, test):         # first time in a..b ms that the volume passes the test
+    return next((t for t in range(a, b, 2) if test(r.vol(v, t))), None)
+def secs(v): return 512 ** (v / 127) * 29830 / HZ     # the 60 Hz interrupt follows the CPU clock
+def edge(n): return (16 * n - 8) / 250                # envelope, 0-1, where the 4-bit volume becomes n
+for a, d, u, l in ((40, 50, 64, 40), (80, 70, 32, 90), (0, 100, 100, 0)):
+    A, D, R = (1000 * secs(x) for x in (a, d, l)); up = int(S + A + D + 400); s15, lv = edge(15), 2 * u / 255
+    r = Run('adsr', [cc(S - 20, 73, a), cc(S - 18, 75, d), cc(S - 16, 79, u), cc(S - 14, 72, l), on(S, 60, 127), off(up, 60)], (up + R + 300) / 1000)
+    top = when(r, 0, S, up, lambda x: x == 15); hold = r.vol(0, up - 5); at = when(r, 0, top, up, lambda x: x == hold); gone = when(r, 0, up, int(up + R + 290), lambda x: x == 0)
+    want = (A * s15, D * (1 - edge(hold + 1)), R * lv)
+    got = (top - S, at - top - A * (1 - s15), gone - up)
+    check('ADSR %d/%d/%d/%d' % (a, d, u, l), hold == round(15 * lv) and all(abs(g - w) < 36 + .01 * w for g, w in zip(got, want)),
+          'attack %.0f, decay %.0f, release %.0f ms, level %d' % (*got, hold) + ' (expected %.0f, %.0f, %.0f)' % want)
+r = Run('adsr_program', [cc(S, 73, 100), cc(S + 1, 79, 40), cc(S + 2, 121, 0), on(S + 10, 60, 127), off(S + 100, 60), (S + 400, 'midi', 0xC0, 0), on(S + 410, 60, 127)], 1)
+check('ADSR survives a controller reset, a program change reloads it', r.vol(0, S + 90) < 3 and r.vol(0, S + 450) == 15 and r.vol(0, S + 600) == 15)
+r = Run('adsr_live', [on(S, 60, 127), cc(S + 100, 79, 64), cc(S + 101, 75, 0), cc(S + 250, 79, 100)], .8)
+check('sustain level follows a held note', [r.vol(0, S + t) for t in (90, 200, 350)] == [15, 8, 12], [r.vol(0, S + t) for t in (90, 200, 350)])
+r = Run('adsr_parts', press(S) + [cc(S + 100, 79, 32, 1), cc(S + 101, 75, 0, 1), cc(S + 102, 70, 0, 0), on(S + 110, 60, 127, 0), on(S + 111, 60, 127, 1)], .8)
+check('MULTI: each pulse has its own settings', (r.vol(0, S + 300), r.vol(1, S + 300)) == (15, 4) and r.regs(S + 300)[0x4000] >> 6 == 0 and r.regs(S + 300)[0x4004] >> 6 == 2)
+r = Run('duty', [on(S, 60, 127)] + [cc(S + 50 + i * 50, 70, v) for i, v in enumerate((0, 32, 64, 127))], .8)
+check('CC 70: pulse width', [r.regs(S + 90 + i * 50)[0x4000] >> 6 for i in range(4)] == [0, 1, 2, 3])
+def swings(speed):
+    r = Run('speed', [on(S, 69), cc(S + 5, 1, 127), cc(S + 6, 76, speed)], 2.4)
+    ps = [r.pitch(0, S + 50 + i * 4) for i in range(500)]; return sum(1 for a, b in zip(ps, ps[1:]) if a < 69 <= b) / 2
+sp = [swings(v) for v in (16, 64, 127)]; check('CC 76: vibrato speed', 1 <= sp[0] <= 2 and 5.5 <= sp[1] <= 6.5 and 11 <= sp[2] <= 13, '%.1f, %.1f, %.1f per second' % tuple(sp))
+r = Run('drumctl', [on(S, 38, 127, 9)] + [x for i, (c, v) in enumerate([(74, 80), (74, 32), (74, 0), (74, 127), (74, 64), (71, 64), (71, 127)]) for x in (cc(S + 40 + i * 40, c, v, 9), on(S + 41 + i * 40, 38, 127, 9))]
+        + [on(S + 330, 37, 127, 9), cc(S + 340, 71, 64, 9), on(S + 341, 37, 127, 9), cc(S + 370, 71, 0, 9), on(S + 371, 37, 127, 9)], 1)
+got = [r.regs(S + t)[0x400E] for t in (30, 70, 110, 150, 190, 230, 270, 310, 335, 360, 390)]
+check('CC 74 and 71: drum pitch and metallic mode', got == [7, 3, 15, 15, 0, 7, 7, 0x87, 0x84, 4, 0x84], got)
+
 # ---- MULTI
 r = Run('multi', press(S) + [on(S + 100, 60, 100, 0), on(S + 101, 64, 100, 1), on(S + 102, 40, 100, 2), on(S + 103, 38, 127, 3), on(S + 200, 67, 100, 0), on(S + 230, 72, 100, 0),
         off(S + 260, 67, 0), off(S + 300, 72, 0), off(S + 350, 60, 0), on(S + 400, 60, 100, 4)], 1)

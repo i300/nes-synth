@@ -49,7 +49,10 @@ class Machine {
   state() {
     this.views(); const a = this.addr;
     return { time: this.time, regs: this.regs.slice(), leds: this.x.leds(), ready: this.x.ready(), mode: this.ram[a.mode],
-      prog: [...this.ram.slice(a.pt_prog, a.pt_prog + 4)], left: this.queue.filter(q => q[1] === 'midi').length,
+      // what the program itself holds: sound settings of the three tone parts, then the drum part
+      snd: [0, 1, 2].map(i => { const g = k => this.ram[a[k] + i];
+        return { env: g('pt_prog') >> 2, duty: g('pt_duty') >> 6, a: g('pt_atk'), d: g('pt_dec'), s: g('pt_slev'), r: g('pt_rel') }; })
+        .concat({ tune: this.ram[a.dr_tune], metal: this.ram[a.dr_mode] }), left: this.queue.filter(q => q[1] === 'midi').length,
       scope: this.scope.map(s => { const o = new Int16Array(2048); o.set(s.subarray(this.at)); o.set(s.subarray(0, this.at), 2048 - this.at); return o; }) };
   }
 }

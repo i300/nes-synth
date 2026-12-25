@@ -51,7 +51,6 @@ part:     .res 1
 mode:     .res 1        ; 0 = POLY, 1 = MULTI
 base:     .res 1        ; channel switch, 0-15
 snd_on:   .res 1        ; shadow of SND_EN
-lfo:      .res 1
 led_time: .res 1
 err_time: .res 1
 frame:    .res 1
@@ -62,6 +61,8 @@ btn_now:  .res 1
 sw_last:  .res 1
 dr_per:   .res 1
 dr_dec:   .res 1
+dr_tune:  .res 1        ; CC 74 on the drum part, 64 = as in the table
+dr_mode:  .res 1        ; CC 71 on the drum part
 per_l:    .res 1
 per_h:    .res 1
 vol:      .res 1
@@ -71,6 +72,7 @@ v_vel:    .res 4
 v_state:  .res 4
 v_stage:  .res 4        ; 0 attack, 1 decay and sustain
 v_env:    .res 4
+v_envl:   .res 4        ; low byte of the envelope, for slow rates
 v_age:    .res 4
 v_part:   .res 4
 v_hi:     .res 4        ; last period high byte written, $FF = write again
@@ -81,7 +83,12 @@ pt_gain:  .res 4
 pt_mod:   .res 4
 pt_prog:  .res 4
 pt_duty:  .res 4
-pt_shape: .res 4
+pt_atk:   .res 4        ; envelope as MIDI values: times index the rate table,
+pt_dec:   .res 4
+pt_slev:  .res 4        ; the level is half of v_env
+pt_rel:   .res 4
+pt_speed: .res 4        ; vibrato phase step per tick
+pt_phase: .res 4
 pt_sus:   .res 4
 pt_range: .res 4        ; pitch bend range, semitones
 pt_rpnl:  .res 4
@@ -289,12 +296,16 @@ uart_ok:
   sta pt_vol, x
   lda #2
   sta pt_range, x
+  lda #26               ; vibrato at 6.1 Hz
+  sta pt_speed, x
   lda #0
   jsr set_program
   lda #$FF
   sta v_hi, x
   dex
   bpl @part
+  lda #64
+  sta dr_tune
   lda #$0B              ; triangle off: its length counter gates it
   sta snd_on
   sta SND_EN
@@ -585,6 +596,7 @@ start_voice:
   lda #0
   sta v_stage, x
   sta v_env, x
+  sta v_envl, x
   jsr env_step          ; first envelope step now, not at the next tick
   jmp update_voice
 
@@ -725,10 +737,18 @@ control:
   beq @pedal
   cmp #6
   beq @data
+  cmp #70
+  bcc @ret
+  cmp #80
+  bcs :+
+  jmp sound_control
+:
   cmp #98
   bcc @ret
   cmp #102
-  bcs control_modes
+  bcc :+
+  jmp control_modes
+: ; 98-101
   cmp #100
   beq @rpnl
   bcs @rpnh
@@ -773,6 +793,49 @@ pedal_up:
 : dey
   bpl @next
   rts
+; Sound controllers 70-79. They stay through a controller reset; a program change loads 70, 72, 73, 75, 79.
+sound_control:
+  cmp #73
+  bne :+
+  sty pt_atk, x
+: cmp #75
+  bne :+
+  sty pt_dec, x
+: cmp #79
+  bne :+
+  sty pt_slev, x
+: cmp #72
+  bne :+
+  sty pt_rel, x
+: cmp #70
+  bne :+
+  tya                   ; pulse width: 12.5, 25, 50, 75 %
+  asl
+  and #$C0
+  sta pt_duty, x
+  rts
+: cmp #76
+  bne :++
+  lda #104              ; vibrato speed: 64 = 26 a tick = 6.1 Hz
+  sta mb
+  tya
+  jsr mul
+  cmp #0                ; mul leaves the flags of the low byte
+  bne :+
+  lda #1
+: sta pt_speed, x
+@ret:
+  rts
+: cpx #3
+  bne @ret
+  cmp #74
+  bne :+
+  sty dr_tune
+: cmp #71
+  bne @ret
+  sty dr_mode
+  rts
+
 control_modes:
   cmp #121
   bne :+
@@ -829,7 +892,7 @@ part_defaults:
   sta pt_rpnh, x
   rts
 
-; X = part, A = program: bits 0-1 waveform, bits 2-3 envelope
+; X = part, A = program: bits 0-1 waveform, bits 2-3 envelope. Loads the preset's values, which controllers can change.
 set_program:
   and #$0F
   sta pt_prog, x
@@ -841,7 +904,15 @@ set_program:
   lda pt_prog, x
   lsr
   lsr
-  sta pt_shape, x
+  tay
+  lda env_atk, y
+  sta pt_atk, x
+  lda env_dec, y
+  sta pt_dec, x
+  lda env_sus, y
+  sta pt_slev, x
+  lda env_rel, y
+  sta pt_rel, x
 set_gain:
   lda pt_vol, x
   asl
@@ -924,7 +995,7 @@ set_offset:
   lda pt_mod, x
   beq @ret
   sta mb
-  lda lfo
+  lda pt_phase, x
   lsr
   lsr
   tay
@@ -971,17 +1042,20 @@ mul:
 ; ================================================================ envelope (X = voice 0-2)
 env_step:
   ldy v_part, x
-  lda pt_shape, y
-  tay
   lda v_state, x
   beq @ret
   cmp #RELEASE
   beq @release
   lda v_stage, x
   bne @decay
-  lda v_env, x
+  lda pt_atk, y
+  tay
+  lda v_envl, x
   clc
-  adc env_atk, y
+  adc rate_lo, y
+  sta v_envl, x
+  lda v_env, x
+  adc rate_hi, y
   bcs :+
   sta v_env, x
   rts
@@ -991,14 +1065,19 @@ env_step:
 @ret:
   rts
 @decay:
-  lda v_env, x
-  sec
-  sbc env_dec, y
+  lda pt_slev, y
+  cmp #127              ; carry: 127 becomes 255, the rest doubles
+  rol
+  sta t0
+  lda pt_dec, y
+  jsr @fall
   bcc @floor
-  cmp env_sus, y
+  cmp t0
   bcs @store
 @floor:
-  lda env_sus, y
+  lda #0
+  sta v_envl, x
+  lda t0
 @store:
   sta v_env, x
   cmp #0                ; the flags may still be from the compare above
@@ -1006,12 +1085,21 @@ env_step:
   sta v_state, x        ; faded out
   rts
 @release:
-  lda v_env, x
-  sec
-  sbc env_rel, y
+  lda pt_rel, y
+  jsr @fall
   bcs @store
   lda #0
   beq @store
+; A = time: takes one step off. Returns the new level in A, carry clear = went below 0.
+@fall:
+  tay
+  lda v_envl, x
+  sec
+  sbc rate_lo, y
+  sta v_envl, x
+  lda v_env, x
+  sbc rate_hi, y
+  rts
 
 ; ================================================================ sound registers
 update_all:
@@ -1027,8 +1115,31 @@ update_noise:
   jsr volume
 : ora #$30
   sta $400C
+  lda dr_tune           ; period + 16 - tune / 4, kept within 0-15
+  lsr
+  lsr
+  sta t0
   lda dr_per
-  sta $400E
+  and #$0F
+  ora #$10
+  sec
+  sbc t0
+  bcs :+
+  lda #0
+: cmp #$10
+  bcc :+
+  lda #$0F
+: ldy dr_mode           ; below 43 each drum's own mode, then always hiss, from 85 always metallic
+  cpy #43
+  bcs :+
+  sta t0
+  lda dr_per
+  and #$80
+  ora t0
+: cpy #85
+  bcc :+
+  ora #$80
+: sta $400E
   rts
 
 ; X = voice -> A = 0-15 from velocity, part volume and envelope
@@ -1172,15 +1283,14 @@ update_voice:
 ; ================================================================ 60 times a second
 tick:
   inc frame
-  lda lfo
-  clc
-  adc #26               ; vibrato at 6.1 Hz
-  sta lfo
-
   jsr inputs
 
   ldx #2
-: jsr set_offset
+: lda pt_phase, x
+  clc
+  adc pt_speed, x
+  sta pt_phase, x
+  jsr set_offset
   dex
   bpl :-
   ldx #2
@@ -1300,11 +1410,11 @@ panic:
 ; ================================================================ tables
 .rodata
 duties:  .byte $80, $40, $00, $C0      ; 50, 25, 12.5, 75 %
-;              organ piano pluck pad
-env_atk: .byte 255,  255,  255,  6
-env_dec: .byte 0,    2,    14,   0
-env_sus: .byte 255,  0,    56,   255
-env_rel: .byte 128,  24,   40,   8
+;              organ piano pluck pad   (times: 0 = 1/60 s, 48 = 0.18 s, 99 = 2.2 s, 127 = 8.5 s)
+env_atk: .byte 0,    0,    0,    76
+env_dec: .byte 64,   99,   59,   64
+env_sus: .byte 127,  0,    28,   127
+env_rel: .byte 14,   48,   38,   71
 
 .segment "VECTORS"
   .word nmi, reset, irq

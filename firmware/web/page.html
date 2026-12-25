@@ -19,12 +19,13 @@ button[aria-pressed=true],button[aria-checked=true]{background:var(--ink);color:
 .go{background:var(--red);border-color:var(--red);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--c,var(--red));cursor:pointer}
-label.r{display:grid;grid-template-columns:1fr auto;font-size:14px}label.r input{grid-column:1/-1}
+label.r{display:grid;grid-template-columns:1fr auto;font-size:14px;white-space:nowrap}label.r input{grid-column:1/-1}
 #strips{background:#141213;color:#efece7;--line:#4d4847;--ink:#efece7;--bg:#141213;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 22px}
 .strip{display:flex;flex-direction:column;gap:9px;padding-block:4px}
 .strip .top{display:flex;justify-content:space-between;align-items:center}.strip .top button{min-height:44px;padding:0 10px;font-size:14px}
 .strip h2{color:var(--c)}canvas{display:block;width:100%;height:92px;background:#000;border-radius:4px}
 .out{font-size:14px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;min-height:20px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.sl output{font-variant-numeric:tabular-nums;color:#bdb8b2}.sl .w{grid-column:1/-1}
 .waves,.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.waves button,.pads button{padding:0;font-size:13px;flex-direction:column;line-height:1.15;gap:1px}
 .waves svg{width:26px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
 .waves button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}.pads button:active,.pads .hit{background:var(--c);color:#000}
@@ -43,7 +44,7 @@ select{font:inherit;min-height:44px;width:100%;border-radius:5px;border:1px soli
 .ab button:active{background:#9c141d}
 #msg{min-height:22px;color:var(--soft);font-size:15px}
 @media(max-width:900px){#play{order:-1}header{order:-2}#strips{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}#board{grid-template-columns:auto 1fr}#board>:last-child{grid-column:1/-1}}
-@media(max-width:520px){.pads{grid-template-columns:repeat(2,1fr)}.band{padding-block:14px}#strips{gap:20px 14px}.knobs{grid-template-columns:1fr 1fr}.knobs .row{grid-column:1/-1}.knobs label:nth-child(3){grid-column:1/-1}.out{font-size:13px}#who{gap:7px}.strip .top button{padding:0 7px}#who button{padding:0 9px;font-size:14px}#board{grid-template-columns:1fr}}
+@media(max-width:520px){.sl{grid-template-columns:1fr}.pads{grid-template-columns:repeat(2,1fr)}.band{padding-block:14px}#strips{gap:20px 14px}.knobs{grid-template-columns:1fr 1fr}.knobs .row{grid-column:1/-1}.knobs label:nth-child(3){grid-column:1/-1}.out{font-size:13px}#who{gap:7px}.strip .top button{padding:0 7px}#who button{padding:0 9px;font-size:14px}#board{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .08s}}
 </style></head><body>
 <header class="band"><div><h1>NES MIDI synth</h1><p>The board’s own program, running on an emulated NES CPU in this page. <span id="hint">Starting…</span></p></div>
@@ -71,15 +72,24 @@ const DATA = /*DATA*/null;
 const $ = id => document.getElementById(id), NOTE = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const CH = [['Pulse 1','#ff5a5f'],['Pulse 2','#ffb02e'],['Triangle','#4fb3ff'],['Noise','#d6d1cb']];
 const WHO = [['poly','Chords'],['0','Pulse 1'],['1','Pulse 2'],['2','Triangle'],['3','Drums']];
-const WAVES = [[2,'12.5%','M1 11V1h3v10h21'],[1,'25%','M1 11V1h6v10h18'],[0,'50%','M1 11V1h12v10h12'],[3,'75%','M1 11V1h18v10h6']];
-const ENV = ['Organ: steady','Piano: slow fade','Pluck: quick fade','Pad: slow start'];
+const WAVES = [[0,'12.5%','M1 11V1h3v10h21'],[1,'25%','M1 11V1h6v10h18'],[2,'50%','M1 11V1h12v10h12'],[3,'75%','M1 11V1h18v10h6']];
+const ENV = ['Organ: steady','Piano: slow fade','Pluck: quick fade','Pad: slow start','Custom'];
+const METAL = [[0,'Each drum’s own noise'],[64,'Always hiss'],[127,'Always metallic']];
 const PADS = [['Kick',36],['Snare',38],['Clap',39],['Hat',42],['Open hat',46],['Crash',49],['Low tom',45],['High tom',50]];
 const QWERTY = "awsedftgyhujkolp;'";
-const S = { who: 'poly', base: 48, vel: 100, loud: 70, mute: [0,0,0,0], ch: [0,1,2,3].map(i => ({ prog: i === 1 ? 1 : 0, vol: 127, mod: 0 })) };
+// slider: label, MIDI controller, readout
+const time = v => { const t = 512 ** (v / 127) / 60; return t < 1 ? Math.round(t * 1000) + ' ms' : t.toFixed(1) + ' s'; };
+const KNOB = { a: ['Attack', 73, time], d: ['Decay', 75, time], s: ['Sustain', 79, v => Math.round(v / 1.27) + '%'], r: ['Release', 72, time],
+  mod: ['Vibrato', 1, v => v], speed: ['Speed', 76, v => (Math.max(1, v * 104 >> 8) * 60 / 256).toFixed(1) + ' Hz'], vol: ['Volume', 7, v => v],
+  tune: ['Drum pitch', 74, v => { const n = (v >> 2) - 16; return n > 0 ? '+' + n : n < 0 ? '−' + -n : 'Normal'; }] };
+const KNOBS = [['a','d','s','r','mod','speed','vol'],['a','d','s','r','mod','speed','vol'],['d','s','mod','speed'],['tune','vol']];
+const S = { who: 'poly', base: 48, vel: 100, loud: 70, mute: [0,0,0,0], ch: [0,1,2,3].map(i => (i < 3 ? { duty: i === 1 ? 1 : 2, vol: 127, mod: 0, speed: 64 } : { vol: 127, tune: 64, metal: 0 })) };
 
 // ---- emulated board: runs in the audio thread
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const rom = new Uint8Array(32768).fill(255); rom.set(bytes(DATA.code)); rom.set(DATA.vectors, 32762);
+const at = (k, e) => rom[DATA.addr[k] - 0x8000 + e], preset = e => ({ env: e, a: at('env_atk', e), d: at('env_dec', e), s: at('env_sus', e), r: at('env_rel', e) });   // the program's own presets
+for (let i = 0; i < 3; i++) Object.assign(S.ch[i], preset(0));
 let ctx, post, starting = [], st = null, mode = 0, expect = 0, isReady = false, quiet = 0, song = false;
 const opt = { wasm: bytes(DATA.wasm), rom, addr: DATA.addr };
 const handle = m => d => { if (d.send) m.send(d.send); if (d.clear) m.clear(); if (d.gain) m.gain = d.gain; if (d.volume != null) m.volume = d.volume; };
@@ -127,7 +137,8 @@ const keyCh = () => multi() ? +S.who : 0, drumCh = () => multi() ? 3 : 9;
 const cfg = i => !multi() && i < 3 ? S.ch[0] : S.ch[i];
 function settings(i) {                                    // send one channel's sound settings
   const c = cfg(i), n = multi() ? i : i === 3 ? 9 : 0; quiet = performance.now() + 250;
-  if (i < 3) midi(0xC0 | n, c.prog, 0xB0 | n, 1, c.mod);
+  if (i < 3) midi(0xC0 | n, c.env << 2 | [2, 1, 0, 3][c.duty], 0xB0 | n, 70, c.duty * 32 + 16, 73, c.a, 75, c.d, 79, c.s, 72, c.r, 1, c.mod, 76, c.speed);
+  else midi(0xB0 | n, 74, c.tune, 71, c.metal);
   if (i !== 2) midi(0xB0 | n, 7, c.vol);
 }
 function all() { for (const i of multi() ? [0,1,2,3] : [0,3]) settings(i); midi(0xB0 | keyCh(), 64, $('sus').getAttribute('aria-pressed') === 'true' ? 127 : 0); }
@@ -158,7 +169,9 @@ function show(s) {
   if (s.ready && !isReady) { mode = expect = s.mode; if ((mode === 1) !== multi()) S.who = mode ? '0' : 'poly'; all(); draw(); }
   isReady = !!s.ready;
   if (s.ready && s.mode !== mode) { mode = expect = s.mode; if ((mode === 1) !== multi()) { release(); S.who = mode ? '0' : 'poly'; } all(); draw(); }
-  if (s.ready && performance.now() > quiet) for (const i of multi() ? [0, 1, 2] : [0]) if (S.ch[i].prog !== s.prog[i]) { S.ch[i].prog = s.prog[i]; draw(); }
+  if (s.ready && performance.now() > quiet) for (const i of multi() ? [0, 1, 2, 3] : [0, 3]) {     // changed by button B, a file or a MIDI keyboard
+    const c = S.ch[i], n = s.snd[i]; if (Object.keys(n).some(k => c[k] !== n[k])) { Object.assign(c, n); draw(); }
+  }
   if (song && !s.left) { song = false; $('demo').textContent = 'Play demo'; say(''); }
   st = s;
 }
@@ -198,18 +211,19 @@ $('strips').innerHTML = CH.map(([t, c], i) => `<div class="strip" style="--c:${c
 <canvas id="c${i}" role="img" aria-label="${t} waveform"></canvas><div class="out"><span id="n${i}">Silent</span><span id="v${i}"></span></div>
 ${i < 2 ? `<div class="waves" role="group" aria-label="${t} pulse width">${WAVES.map(([p, n, d]) => `<button data-w="${i},${p}"><svg viewBox="0 0 26 12" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('')}</div>` : ''}
 ${i < 3 ? `<select id="e${i}" aria-label="${t} envelope">${ENV.map((e, k) => `<option value="${k}">${e}</option>`).join('')}</select>` : `<div class="pads">${PADS.map(([n, k], j) => `<button data-p="${k}">${n}</button>`).join('')}</div>`}
-${i !== 2 ? `<label class="r">Volume<output id="vo${i}"></output><input id="vr${i}" type="range" min="0" max="127"></label>` : ''}
-${i < 3 ? `<label class="r">Vibrato<output id="mo${i}"></output><input id="mr${i}" type="range" min="0" max="127"></label>` : ''}
-${i === 2 ? '<p class="note">The NES triangle has no volume control: it is on or off.</p>' : ''}</div>`).join('');
+${i === 3 ? `<select id="metal" aria-label="Noise type">${METAL.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>` : ''}
+<div class="sl">${KNOBS[i].map(k => `<label class="r${k === 'vol' || i === 3 ? ' w' : ''}">${KNOB[k][0]}<output id="o_${k}${i}"></output><input type="range" min="0" max="127" data-k="${k}" data-i="${i}" aria-label="${t} ${KNOB[k][0].toLowerCase()}"></label>`).join('')}</div>
+${i === 2 ? '<p class="note">The NES triangle has no volume control, only on and off. With sustain at 0, a note stops when its decay ends.</p>' : ''}</div>`).join('');
 $('who').innerHTML = WHO.map(([v, t]) => `<button data-who="${v}">${t}</button>`).join('');
 function draw() {
   for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', b.dataset.who === S.who);
   for (let i = 0; i < 4; i++) {
     const c = cfg(i); $('m' + i).setAttribute('aria-pressed', !!S.mute[i]); $('m' + i).textContent = S.mute[i] ? 'Muted' : 'Mute';
-    if (i < 3) { $('e' + i).value = c.prog >> 2; $('mr' + i).value = c.mod; $('mo' + i).textContent = c.mod; }
-    if (i !== 2) { $('vr' + i).value = c.vol; $('vo' + i).textContent = c.vol; }
+    if (i < 3) { const p = preset(c.env), e = $('e' + i), own = !Object.keys(p).every(k => p[k] === c[k]); e.options[4].hidden = !own; e.value = own ? 4 : c.env; }
+    else $('metal').value = c.metal < 43 ? 0 : c.metal < 85 ? 64 : 127;
   }
-  for (const b of document.querySelectorAll('[data-w]')) { const [i, p] = b.dataset.w.split(','); b.setAttribute('aria-pressed', (cfg(+i).prog & 3) === +p); }
+  for (const b of document.querySelectorAll('[data-w]')) { const [i, p] = b.dataset.w.split(','); b.setAttribute('aria-pressed', cfg(+i).duty === +p); }
+  for (const r of document.querySelectorAll('[data-k]')) { const { k, i } = r.dataset, v = cfg(+i)[k]; r.value = v; $('o_' + k + i).textContent = KNOB[k][2](v); }
   $('vel').value = S.vel; $('velo').textContent = S.vel; $('loud').value = S.loud; $('loudo').textContent = S.loud + '%';
 }
 function piano() {
@@ -243,15 +257,14 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest?.('[d
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button'); if (!b) return;
   if (b.dataset.who) choose(b.dataset.who);
-  else if (b.dataset.w) { const [i, p] = b.dataset.w.split(',').map(Number), c = cfg(i); c.prog = c.prog & 12 | p; settings(i); draw(); }
+  else if (b.dataset.w) { const [i, p] = b.dataset.w.split(',').map(Number), c = cfg(i); c.duty = p; cc(i, 70, p * 32 + 16); draw(); }
   else if (b.dataset.p && e.detail === 0) { on('c', +b.dataset.p, drumCh(), 120); off('c'); }     // pressed with Enter or Space
   else if (/^m\d$/.test(b.id)) { const i = +b.id[1]; S.mute[i] ^= 1; tell({ gain: gains() }); draw(); }
 });
-for (let i = 0; i < 4; i++) {
-  if (i < 3) { $('e' + i).onchange = e => { const c = cfg(i); c.prog = c.prog & 3 | e.target.value << 2; settings(i); draw(); };
-    $('mr' + i).oninput = e => { cfg(i).mod = +e.target.value; midi(0xB0 | (multi() ? i : 0), 1, cfg(i).mod); draw(); }; }
-  if (i !== 2) $('vr' + i).oninput = e => { cfg(i).vol = +e.target.value; midi(0xB0 | (multi() ? i : i === 3 ? 9 : 0), 7, cfg(i).vol); draw(); };
-}
+const cc = (i, n, v) => { quiet = performance.now() + 250; midi(0xB0 | (multi() ? i : i === 3 ? 9 : 0), n, v); };
+for (const i of [0, 1, 2]) $('e' + i).onchange = e => { if (e.target.value < 4) { Object.assign(cfg(i), preset(+e.target.value)); settings(i); } draw(); };
+$('metal').onchange = e => { S.ch[3].metal = +e.target.value; cc(3, 71, S.ch[3].metal); };
+for (const r of document.querySelectorAll('[data-k]')) r.oninput = () => { const { k } = r.dataset, i = +r.dataset.i; cfg(i)[k] = +r.value; cc(i, KNOB[k][1], +r.value); draw(); };
 $('vel').oninput = e => { S.vel = +e.target.value; draw(); };
 $('loud').oninput = e => { S.loud = +e.target.value; tell({ volume: S.loud / 100 }); draw(); };
 const bend = x => { midi(0xE0 | keyCh(), x & 127, x >> 7); const t = (x - 8192) / 4096; $('bendo').textContent = Math.abs(t) < .01 ? '0' : (t > 0 ? '+' : '−') + Math.abs(t).toFixed(1) + ' semitones'; };
@@ -283,7 +296,7 @@ function tune() {
 }
 $('demo').onclick = () => {
   if (song) return stop(); power(); release();
-  Object.assign(S.ch[0], { prog: 1, vol: 100, mod: 30 }); Object.assign(S.ch[1], { prog: 6, vol: 85, mod: 0 }); S.ch[2].prog = 0;
+  Object.assign(S.ch[0], preset(0), { duty: 1, vol: 100, mod: 30, speed: 64 }); Object.assign(S.ch[1], preset(1), { duty: 0, vol: 85, mod: 0 }); Object.assign(S.ch[2], preset(0), { mod: 0 });
   if (multi()) all(); else choose('0'); draw(); perform(tune(), 'Demo tune. Change the sounds while it plays.');
 };
 function smf(d) {
@@ -332,7 +345,7 @@ if (navigator.requestMIDIAccess && (!policy || policy.allowsFeature('midi'))) {
     } catch { say('The browser did not allow MIDI.'); }
   };
 }
-const boot = d => { if (d && d.ch) Object.assign(S, d, { who: 'poly' }); draw(); piano(); };
+const boot = d => { if (d && d.ch) Object.assign(S, d, { who: 'poly', ch: S.ch.map((c, i) => ({ ...c, ...d.ch[i] })) }); draw(); piano(); };
 window.claude?.hot?.snapshot(() => S);
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot();
 if (!$('keys').children.length) boot();

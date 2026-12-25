@@ -26,10 +26,21 @@ newest key wins, and an older key that is still down comes back.
 |---|---|
 | Velocity, CC 7, CC 11 | Volume in 15 steps (not on the triangle, which has none) |
 | Pitch bend | 2 semitones, or up to 24 with RPN 0 |
-| CC 1 | Vibrato |
+| CC 1, CC 76 | Vibrato depth, and speed up to 12 Hz (64 = 6.1 Hz) |
+| CC 73, 75, 72 | Attack, decay and release time |
+| CC 79 | Sustain level |
+| CC 70 | Pulse width: 0-31 = 12.5 %, 32-63 = 25 %, 64-95 = 50 %, 96-127 = 75 % |
+| CC 74, on the drum channel | Drum pitch, 64 = normal, higher = brighter |
+| CC 71, on the drum channel | 0-42 = each drum's own noise, 43-84 = always hiss, 85-127 = always metallic |
 | CC 64 | Sustain pedal |
 | Program 0-15 | Waveform (50, 25, 12.5, 75 % pulse) + 4 x envelope (organ, piano, pluck, pad) |
 | CC 120, 121, 123-127, system reset | Sound off, controllers reset, notes off, everything off |
+
+Times run from 1/60 s at 0 to 8.5 s at 127: 32 = 0.08 s, 64 = 0.4 s, 96 = 1.9 s. They are for a full swing, so a
+decay that stops halfway takes half as long. A program change loads its preset into CC 70, 72, 73, 75 and 79, which you
+can then change; edits are lost at power-off. The presets are the four `env_` lines at the end of `src/main.s`.
+Many MIDI files mean "no change" by a 64 in CC 70-79. Here it is a real value, so remove those if a file sounds odd.
+The triangle has no volume, so its envelope only decides when a note ends, and it always stops at key-up.
 
 If the MIDI cable is pulled, notes stop after 1/3 second when the sender uses active sensing.
 

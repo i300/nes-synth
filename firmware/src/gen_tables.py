@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the tuning, vibrato and drum tables for a given CPU clock.
+"""Writes the tuning, vibrato, envelope and drum tables for a given CPU clock.
 
 usage: gen_tables.py CPU_HZ A4_HZ > tables.inc
 """
@@ -22,6 +22,10 @@ print('PER_A4   = %d' % per[69])
 print('PER_A2   = %d' % per[45])
 table('per_lo', per); table('per_hi', [p >> 8 for p in per])
 table('sine', [round(127 * math.sin(2 * math.pi * i / 64)) for i in range(64)])
+
+# envelope: MIDI value 0-127 -> step per 1/60 s for a full swing in 1 to 512 steps (17 ms to 8.5 s)
+rate = [min(65535, round(65536 / 512 ** (v / 127))) for v in range(128)]
+table('rate_lo', rate); table('rate_hi', [r >> 8 for r in rate])
 
 # General MIDI drums: note -> (noise period 0-15, short mode, decay per 1/60 s)
 drums = {35: (14, 0, 22), 36: (13, 0, 24), 37: (4, 1, 60), 38: (7, 0, 20), 39: (6, 0, 26), 40: (6, 0, 20),

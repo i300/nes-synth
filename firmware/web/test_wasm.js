@@ -2,14 +2,14 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const F = path.dirname(__dirname), B = path.join(F, 'build');
 const Machine = eval(fs.readFileSync(path.join(__dirname, 'machine.js'), 'utf8') + ';Machine');
-const m = new Machine({ wasm: fs.readFileSync(path.join(B, 'board.wasm')), rom: fs.readFileSync(path.join(F, 'nes-midi.bin')), rate: 48000, addr: { mode: 0, pt_prog: 0 } });
+const m = new Machine({ wasm: fs.readFileSync(path.join(B, 'board.wasm')), rom: fs.readFileSync(path.join(F, 'nes-midi.bin')), rate: 48000, addr: {} });
 const x = m.x, script = [], got = [];
 const skip = 12 * 512, out = new Float32Array(128), blocks = 3 * 375;
 let seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n;
 const t0 = Date.now();
 for (let i = 0; i < blocks; i++) {
   if (i % 9 === 0) {
-    const b = [[0x90, 40 + rnd(50), rnd(128)], [0xE0, rnd(128), rnd(128)], [0x99, 35 + rnd(15), 100], [0xB0, 1, rnd(128)], [0xC0, rnd(16)]][rnd(5)];
+    const b = [[0x90, 40 + rnd(50), rnd(128)], [0xE0, rnd(128), rnd(128)], [0x99, 35 + rnd(15), 100], [0xB0, 1, rnd(128)], [0xC0, rnd(16)], [0xB0, 70 + rnd(10), rnd(128)], [0xB9, 71 + 3 * rnd(2), rnd(128)]][rnd(7)];
     script.push((x.now() * 1000).toFixed(7) + ' midi ' + b.map(v => v.toString(16)).join(' ')); m.send([[0, 'midi', b]]);
   }
   m.block(out); for (let k = 0; k < 128; k++) for (let c = 0; c < 4; c++) got.push(m.pcm[c][k]);
