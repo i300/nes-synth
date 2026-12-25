@@ -145,11 +145,13 @@ from that picture: measure it on the real board before printing.
 - **Crystal mode.** It is not known whether the salvaged crystal is a fundamental or overtone type. If it will
   not start with this circuit, use a can in X1. A 20.000 MHz can works but shifts the tuning, which the
   firmware's note table must then match.
-- **Bus hold time.** The UART needs its address held for 10 ns after a write and 20 ns after a read. I found no
-  published hold figure for the 2A03. Check this with an oscilloscope on the first board.
+- **Bus hold time.** The UART needs its address held for 10 ns after a write and 20 ns after a read. There is no official figure
+  for the 2A03, but [one owner measured](https://nesdev.nes.science/f9/t13993.xhtml) about 66 ns on one chip. Less U9's delay
+  of up to about 25 ns, that leaves some 20 ns to spare. Check it with an oscilloscope on the first board.
 - **Mix and level.** The pulse to triangle/noise balance (R20, R21) and the gain (R24, R25) are calculated, not
-  measured. These resistors are easy to change.
-- **Current draw** has not been measured. The fuse holds at 1 A.
+  measured. These resistors are easy to change. The strength of the CPU's sound outputs is the unknown: see the simulation below.
+- **Current draw** has not been measured. My estimate is 300 to 450 mA. USB is asked for 500 mA, and the fuse holds at 0.7 A (1 A on the
+  base board). The reset chip trips between 4.25 and 4.5 V, so a long thin USB cable could keep the board in reset.
 - **Case fit** was checked against KiCad's part models. The DIN jack, volume pot and UART
   socket have no model, so simple blocks stand in: the first two from datasheet dimensions, the socket estimated.
   Seated DIP chips are not modelled, but there is over 35 mm of room above the sockets.
@@ -175,6 +177,28 @@ from that picture: measure it on the real board before printing.
 
 `nes-midi.kicad_dru` allows 0.15 mm between the USB connector's own pads. Two more rules are relaxed in `project_settings.py`. One spoke is enough on a ground pad, because the
 inner ground plane also connects it. Silkscreen may cross the board edge, because the connectors overhang it.
+
+### Second look at the Pico version, 2026-12-25
+
+| Check | Result |
+|---|---|
+| Every chip pin read again from the netlist, apart from the scripts | no errors |
+| MIDI jack, headphone jack and reset chip against their drawings | contacts right. The headphone jack's slots were too narrow: fixed |
+| Pico writing the flash: who drives the bus, 3.3 V signal levels | fits the data sheets. [All CPU pins but one sound output float in reset](https://www.nesdev.org/wiki/CPU_pinout) |
+| Sound path simulated with KiCad's ngspice | -1 dB at 30 Hz, -1.6 dB at 10 kHz into a line input; power-on thump up to 0.6 V |
+| Line level at full volume, for sound outputs of 1 to 5 V | one voice -10 to +4 dBu, three voices -7 to +6 dBu. Above about 3 V, three voices distort unless the volume is turned down |
+| Order files against the board | all 712 holes, and every pad on all 4 copper layers |
+| Print files cut into 0.2 mm layers (`enclosure/check_print.cpp`) | nothing starts in the air. Widest bridge 33 mm, in the shell |
+
+**Slots.** KiCad's footprint for J3 has slots 0.4 mm wide. The [maker's drawing](https://www.sameskydevices.com/product/resource/sj1-352xn.pdf) says 0.8 x 1.5 mm, and
+[PCBWay](https://www.pcbway.com/capabilities.html) asks for at least 0.5 mm. The Pico version now has the wider slots. The base and serial versions do not.
+
+**Parts going out of production.** Buy these before ordering the board, because the board is no use without them:
+
+- U2, the flash in a DIP package. One distributor lists [last shipments on 2027-01-01](https://www.futureelectronics.com/p/memory--flash--norflash/sst39sf010a-70-4c-phe-microchip-4864252). On the Pico version pins 1 and 30 are grounded, so
+  SST39SF010A, SST39SF020A and SST39SF040 (all "-70-4C-PHE") fit.
+- U10, the UART. TL16C550CFN is [obsolete](https://www.digikey.com/en/products/detail/texas-instruments/TL16C550CFN/380684). TL16C550CIFN and PC16550DV have the same pins, and
+  [leftover stock](https://octopart.com/tl16c550cifn-texas+instruments-519344) is listed in the thousands.
 
 ## Layout
 

@@ -49,6 +49,9 @@ def circuit(C, add, R, BLOCKS, NOTES):
             R(r, '4.7k', gp, gp + 'B', x, 160.02, 90)
             add(q, 'Transistor_BJT', 'Q_NPN_EBC', '2N3904', 'Package_TO_SOT_THT:TO-92_Inline', {1: 'GND', 2: gp + 'B', 3: net}, [(1, x + 16.51, 167.64, 0)])
         R('R32', '10k', 'A15', '+5V', 648.97, 184.15, 90)
+        # pins 1 and 30 are unused on the 1 Mbit chip and address lines on its bigger versions, so ground lets all three work
+        C['U2'].update(sym='SST39SF040', value='SST39SF010A, SF020A or SF040 (70 ns, DIP)'); C['U2']['nets'].update({'1': 'GND', '30': 'GND'})
+        C['J3']['fp'] = 'nes-midi:SJ1-3523N_wide_slots'
         R('R38', '1k', 'nFWE', '+5V', 685.8, 184.15, 90)     # RN1 alone (10k) is slow: the write line needs a clean edge
         # line out: one signal, balanced by impedance, so mono (TS) and balanced (TRS) cables both work
         R('R36', '100 1%', 'OUT_L', 'LINE_T', 624.84, 226.06, 90)
@@ -132,4 +135,11 @@ def footprints(path):
     show[1] = re.sub(r'(-24\.13) 0\b', r'\1 8.51', show[1])
     p = p.rstrip()[:-1].rstrip() + ''.join('\n\t' + q for q in show) + '\n)\n'
     open(path + '/RaspberryPi_Pico_Socket.kicad_mod', 'w').write(p)
+    # KiCad's headphone jack has 0.4 mm slots. The drawing asks for 0.8 x 1.5 mm, which every board maker can cut
+    j = open('/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Connector_Audio.pretty/Jack_3.5mm_CUI_SJ1-3523N_Horizontal.kicad_mod').read()
+    for a, b, n in (('(size 1.2 2.2)', '(size 1.6 2.3)', 2), ('(size 2.2 1.2)', '(size 2.3 1.6)', 1), ('(drill oval 0.4 1.4)', '(drill oval 0.8 1.5)', 2),
+                    ('(drill oval 1.4 0.4)', '(drill oval 1.5 0.8)', 1), ('"Jack_3.5mm_CUI_SJ1-3523N_Horizontal"', '"SJ1-3523N_wide_slots"', None)):
+        assert j.count(a) == n or n is None and a in j, a
+        j = j.replace(a, b, 1 if n is None else -1)
+    open(path + '/SJ1-3523N_wide_slots.kicad_mod', 'w').write(j)
     open(path + '/Adafruit_CP2102N_Friend.kicad_mod', 'w').write('\n'.join(f) + '\n)\n')
