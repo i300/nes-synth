@@ -59,8 +59,9 @@ The flash must be programmed in an external programmer the first time.
 
 ## Not confirmed yet
 
-- **Which chips you have.** The design assumes an NTSC RP2A03 and wide (15.24 mm) 24-pin SRAMs. A PAL RP2A07
-  divides its clock by 16 and needs 26.6017 MHz. Some clone CPUs also divide differently.
+- **RAM chips.** The CPU is a US (NTSC) one and the 21.47727 MHz crystal was kept, as the design assumes. The
+  markings on the two RAM chips are still unchecked: they must be 2K x 8 parts with the 6116 pinout in the wide
+  (15.24 mm) 24-pin package.
 - **Crystal mode.** It is not known whether the salvaged crystal is a fundamental or overtone type. If it will
   not start with this circuit, use a can in X1. A 20.000 MHz can works but shifts the tuning, which the
   firmware's note table must then match.
