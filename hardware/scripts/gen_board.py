@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Builds nes-midi.kicad_pcb: placement, routing (router.cpp), planes, silkscreen.
+
+Run with KiCad's bundled python (see build_board.sh). `place` as argument stops before routing.
+"""
+import hashlib, json, math, os, re, subprocess, sys, xml.etree.ElementTree as ET
+import pcbnew
+from pcbnew import VECTOR2I, FromMM, ToMM
+HERE = os.path.dirname(os.path.abspath(__file__)); HW = os.path.dirname(HERE)
+FPS = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/'
+W, H, OX, OY = 160.02, 116.078, 50.8, 50.8      # board size and origin on the page
+JX = 145  # audio jack; its footprint carries the notched part of the board edge
+# ref: (x, y, rot) of pad 1 / footprint origin in board coordinates; 'c' = centre of courtyard
+P = {
+ # rear edge (y = 0): USB, MIDI, channel switch
+ 'J1': (20, 2.825, 180), 'J2': (52, 2.0, 180), 'SW1': (76, 2.4, 270),
+ # front edge (y = H): LEDs, buttons, volume, audio jack
+ 'D2': (12, H - 4.0, 0), 'D3': (22, H - 4.0, 0), 'D4': (32, H - 4.0, 0),
+ 'SW2': (54, H - 3.4, 180), 'SW3': (72, H - 3.4, 180), 'RV1': (117, H - 3.9, 90), 'J3': (JX, H - 4.5, 0),
+ # bus chips
+ 'U10': (28, 32, 0), 'U4': (50.8, 28, 0), 'U3': (74.93, 28, 0), 'U2': (99.06, 28, 0), 'U1': (138.43, 74, 180),
+ # logic
+ 'U6': (7, 80, 0), 'U7': (22, 80, 0), 'U5': (37, 80, 0), 'U9': (52, 80, 0), 'U8': (67, 80, 0),
+}
+CEN = {
+ 'X2': (20, 63, 0), 'R7': (32, 60, 0), 'RN1': (22, 72.5, 0), 'U13': (43, 61, 0), 'SW4': (40, 69.5, 0),
+ 'F1': (31, 5, 0), 'R1': (9.9, 8, 90), 'R2': (13.0, 8, 90), 'C1': (31, 11, 0),
+ 'R5': (70, 16.5, 0), 'D1': (70, 20.2, 0), 'U11': (87, 17, 90), 'R6': (99, 18, 0),
+ 'Y1': (85, 88, 90), 'R8': (85, 80, 0), 'C20': (90.5, 85.5, 90), 'C21': (90.5, 92.8, 90), 'R9': (81.5, 96, 0), 'X1': (98.5, 85, 0), 'JP1': (98, 95.5, 90), 'R10': (108, 81, 90),
+ 'JP2': (106, 72, 0),
+ 'R11': (12, 104.5, 0), 'R12': (24.5, 104.5, 0), 'R13': (37, 104.5, 0),
+ 'R14': (118, 18, 0), 'R17': (130, 18, 0), 'R15': (118, 14.5, 0), 'R16': (130, 14.5, 0), 'R18': (118, 11, 0), 'R19': (130, 11, 0),
+ # decoupling, next to supply pins
+ 'C3': (117, 74, 90), 'C4': (110, 24, 0), 'C5': (86, 24, 0), 'C6': (62, 24, 0), 'C7': (46, 76, 0), 'C8': (16, 76, 0), 'C9': (31, 76, 0),
+ 'C10': (76, 76, 0), 'C11': (61, 76, 0), 'C12': (28, 24.3, 0), 'C13': (92.5, 9.5, 0),
+ # audio
+ 'R3': (145, 69.5, 90), 'R4': (149, 69.5, 90), 'R20': (128, 79.3, 0), 'R21': (128, 82.6, 0), 'C15': (118, 82.5, 0),
+ 'C16': (111, 90.5, 90), 'C17': (115, 90.5, 90), 'R22': (123, 89, 0), 'R23': (123, 92.5, 0), 'U12': (136, 91, 0),
+ 'R24': (134, 86.2, 0), 'C19': (146, 86.8, 0), 'R25': (134, 97, 0), 'C22': (145, 91, 0), 'C18': (125.5, 97, 0),
+ 'FB1': (152, 58, 90), 'C2': (152, 48, 0), 'C14': (143, 95, 0),
+ 'C23': (143, 80.5, 0), 'C24': (153, 80.5, 0), 'R26': (153, 95, 90), 'R27': (156.5, 95, 90),
+ 'TP1': (152, 14, 0), 'TP2': (146, 30, 0), 'TP3': (112, 98.5, 0), 'TP4': (46.5, 70, 0),
+ 'H1': (4.5, 4.5, 0), 'H2': (W - 4.5, 4.5, 0), 'H3': (4.5, H - 4.5, 0), 'H4': (W - 4.5, H - 4.5, 0),
+}
+REFPOS = {  # reference text offset from the courtyard centre, where the centre is occupied
+ 'C1': (5, 0), 'C2': (0, -4.4), 'C15': (-5, 0), 'C23': (-5.6, 3), 'C24': (0, 5.2), 'JP1': (0, 2.8), 'JP2': (-3.2, 0), 'RN1': (13.6, 0), 'U13': (0, 3.6),
+ 'TP1': (0, 2.4), 'TP2': (0, 2.4), 'TP3': (0, 2.4), 'TP4': (0, 2.4), 'J3': (0, -2.2), 'RV1': (0, -5.6), 'SW2': (0, -4.6), 'SW3': (0, -4.6)}
+WIDE = {'VBUS': 0.8, '+5VA': 0.5}
+PLANE = {'GND': 0.4, '+5V': 0.4}
+mm = lambda x, y: VECTOR2I(FromMM(x + OX), FromMM(y + OY))
+snap = lambda v: round(v / 0.254) * 0.254
+
+def main():
+    path = HW + '/nes-midi.kicad_pcb'
+    if os.path.exists(path): os.remove(path)
+    b = pcbnew.NewBoard(path); b.SetCopperLayerCount(4)
+    b.SetLayerName(pcbnew.In1_Cu, 'GND.Cu'); b.SetLayerName(pcbnew.In2_Cu, 'PWR.Cu')
+    b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER); b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
+    ds = b.GetDesignSettings(); ds.SetBoardThickness(FromMM(1.6)); ds.m_TrackMinWidth = FromMM(0.2); ds.m_MinClearance = FromMM(0.15)
+    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision('A')
+    root = ET.parse(HW + '/build/net.xml').getroot(); nets, padnet = {}, {}
+    for n in root.find('nets'):
+        ni = pcbnew.NETINFO_ITEM(b, n.get('name')); b.Add(ni); nets[n.get('name')] = ni
+        for x in n: padnet[(x.get('ref'), x.get('pin'))] = ni
+    comps = {c.get('ref'): c for c in root.find('components')}
+    fps = {}
+    for ref, c in comps.items():
+        lib, name = c.find('footprint').text.split(':')
+        f = pcbnew.FootprintLoad(HW + '/lib/nes-midi.pretty' if lib == 'nes-midi' else FPS + lib + '.pretty', name)
+        if f is None: raise SystemExit('footprint missing: %s %s:%s' % (ref, lib, name))
+        f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetExcludedFromBOM(ref[0] == 'H' or ref[:2] == 'TP'); f.SetValue(c.find('value').text)
+        f.SetPath(pcbnew.KIID_PATH('/' + c.find('tstamps').text.split()[0])); b.Add(f)
+        for p in f.Pads():
+            if (ref, p.GetNumber()) in padnet: p.SetNet(padnet[(ref, p.GetNumber())])
+        if ref in P:
+            x, y, r = P[ref]; f.SetPosition(mm(x, y)); f.SetOrientationDegrees(r)
+        else:
+            x, y, r = CEN[ref]; f.SetPosition(mm(0, 0)); f.SetOrientationDegrees(r)
+            bb = f.GetCourtyard(pcbnew.F_CrtYd).BBox(); cc = bb.GetCenter()
+            f.SetPosition(mm(snap(x - (ToMM(cc.x) - OX)), snap(y - (ToMM(cc.y) - OY))))
+        f.Value().SetVisible(False); t = f.Reference(); cb = f.GetCourtyard(pcbnew.F_CrtYd).BBox(); t.SetPosition(cb.GetCenter()); t.SetTextAngleDegrees(90 if cb.GetHeight() > cb.GetWidth() * 1.2 else 0); t.SetTextSize(VECTOR2I(FromMM(0.9), FromMM(0.9))); t.SetTextThickness(FromMM(0.15)); fps[ref] = f
+        if ref[0] == 'H': t.SetVisible(False)
+        if ref in REFPOS:
+            c0 = cb.GetCenter(); t.SetTextAngleDegrees(0); t.SetPosition(VECTOR2I(c0.x + FromMM(REFPOS[ref][0]), c0.y + FromMM(REFPOS[ref][1])))
+    missing = set(comps) ^ (set(P) | set(CEN))
+    if missing: raise SystemExit('placement mismatch %s' % missing)
+    # outline with 3 mm corners
+    R = 3
+    def edge(s):
+        s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(FromMM(0.1)); b.Add(s)
+    for x1, y1, x2, y2 in ((R, 0, W - R, 0), (W, R, W, H - R), (W - R, H, JX + 6.5, H), (JX - 6.5, H, R, H), (0, H - R, 0, R)):
+        s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT); s.SetStart(mm(x1, y1)); s.SetEnd(mm(x2, y2)); edge(s)
+    q = R * (1 - math.sqrt(.5))
+    for a, m, e in (((0, R), (q, q), (R, 0)), ((W - R, 0), (W - q, q), (W, R)), ((W, H - R), (W - q, H - q), (W - R, H)), ((R, H), (q, H - q), (0, H - R))):
+        s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_ARC); s.SetArcGeometry(mm(*a), mm(*m), mm(*e)); edge(s)
+    def text(t, x, y, size=1.0, rot=0, layer=pcbnew.F_SilkS):
+        o = pcbnew.PCB_TEXT(b); o.SetText(t); o.SetPosition(mm(x, y)); o.SetLayer(layer); o.SetTextSize(VECTOR2I(FromMM(size), FromMM(size)))
+        o.SetTextThickness(FromMM(max(0.15, size * .15))); o.SetTextAngleDegrees(rot); b.Add(o)
+        if layer == pcbnew.B_SilkS: o.SetMirrored(True)
+    for a in SILK: text(*a)
+    text('NES-MIDI rev A', 92, 106, 2, 0, pcbnew.B_SilkS)
+    b.BuildListOfNets()
+    if 'place' not in sys.argv: route(b, nets)
+    for layer, net in ((pcbnew.In1_Cu, 'GND'), (pcbnew.In2_Cu, '+5V'), (pcbnew.F_Cu, 'GND'), (pcbnew.B_Cu, 'GND')):
+        z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(nets[net]); o = z.Outline(); o.NewOutline()
+        for x, y in ((.5, .5), (W - .5, .5), (W - .5, H - .5), (.5, H - .5)): o.Append(mm(x, y))
+        z.SetLocalClearance(FromMM(0.25)); z.SetMinThickness(FromMM(0.25)); z.SetThermalReliefGap(FromMM(0.3)); z.SetThermalReliefSpokeWidth(FromMM(0.4))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); b.Add(z)
+    pcbnew.SaveBoard(path, b); print('saved', path)
+
+def route(b, nets):
+    names = [n for n in nets if not n.startswith('unconnected-')]; idx = {n: i + 1 for i, n in enumerate(names)}; rows = []
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            q = p.GetPosition(); s = p.GetSize(); x, y = ToMM(q.x) - OX, ToMM(q.y) - OY; hole = p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+            lay = 3 if hole or p.GetDrillSize().x else (1 if p.IsOnLayer(pcbnew.F_Cu) else 2)
+            hx, hy = ToMM(s.x) / 2, ToMM(s.y) / 2; sh = p.GetShape()
+            r = min(hx, hy) if sh in (pcbnew.PAD_SHAPE_CIRCLE, pcbnew.PAD_SHAPE_OVAL) else 0
+            if hole: hx, hy, r = hx + .1, hy + .1, r + .1
+            rows.append('%d %d %.4f %.4f %.4f %.4f %.6f %.4f %d' % (idx.get(p.GetNetname(), 0), lay, x, y, hx, hy, math.radians(p.GetOrientationDegrees()), r, hole))
+    inp, out, exe = (HW + '/build/' + n for n in ('route.in', 'route.out', 'router'))
+    with open(inp, 'w') as f:
+        f.write('%f %f %d %d\n' % (W, H, len(names), len(rows)))
+        for n in names: f.write('%s %f %d\n' % (n, WIDE.get(n, PLANE.get(n, 0.25)), n in PLANE))
+        f.write('\n'.join(rows) + '\n')
+    # routing takes about a minute, so reuse the last result when neither input nor router changed
+    key = hashlib.sha256(open(inp, 'rb').read() + open(HERE + '/router.cpp', 'rb').read()).hexdigest()
+    keyfile = out + '.key'
+    if not (os.path.exists(out) and os.path.exists(keyfile) and open(keyfile).read() == key):
+        subprocess.check_call(['clang++', '-O2', '-std=c++20', HERE + '/router.cpp', '-o', exe])
+        rc = subprocess.call([exe, inp, out])
+        if rc: raise SystemExit('router left conflicts or unrouted nets')
+        open(keyfile, 'w').write(key)
+    layer = {0: pcbnew.F_Cu, 1: pcbnew.B_Cu}
+    for line in open(out):
+        a = line.split()
+        if a[0] == 'S':
+            x1, y1, x2, y2, w = map(float, a[3:]); t = pcbnew.PCB_TRACK(b); t.SetStart(mm(x1, y1)); t.SetEnd(mm(x2, y2)); t.SetWidth(FromMM(w)); t.SetLayer(layer[int(a[2])])
+        else:
+            t = pcbnew.PCB_VIA(b); t.SetPosition(mm(float(a[2]), float(a[3]))); t.SetWidth(FromMM(0.7)); t.SetDrill(FromMM(0.35))
+        t.SetNet(nets[a[1]]); b.Add(t)
+
+SILK = [('USB-C 5V', 20, 10.6), ('MIDI IN', 52, 17.6), ('MIDI CH', 91, 4), ('MIDI', 13.3, 101.5), ('STATUS', 23.3, 101.5), ('POWER', 33.3, 101.5),
+        ('BUTTON A', 51.8, 102.6), ('BUTTON B', 69.8, 102.6), ('VOLUME', 119.5, 101), ('AUDIO OUT', 146, 101.8), ('NES-MIDI  rev A', 134, 7, 1.8)]
+if __name__ == '__main__': main()

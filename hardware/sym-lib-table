@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/lib/nes-midi.kicad_sym")(options "")(descr "Project symbols"))
+)

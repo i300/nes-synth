@@ -1,0 +1,981 @@
+{
+ "U1": {
+  "fp": "Package_DIP:DIP-40_W15.24mm_Socket",
+  "value": "RP2A03 (salvaged)",
+  "nets": {
+   "4": "A0",
+   "5": "A1",
+   "6": "A2",
+   "7": "A3",
+   "8": "A4",
+   "9": "A5",
+   "10": "A6",
+   "11": "A7",
+   "12": "A8",
+   "13": "A9",
+   "14": "A10",
+   "15": "A11",
+   "16": "A12",
+   "17": "A13",
+   "18": "A14",
+   "19": "A15",
+   "28": "D0",
+   "27": "D1",
+   "26": "D2",
+   "25": "D3",
+   "24": "D4",
+   "23": "D5",
+   "22": "D6",
+   "21": "D7",
+   "29": "CPU_CLK",
+   "3": "nRST",
+   "33": "nNMI",
+   "32": "nIRQ",
+   "30": "GND",
+   "1": "AD1",
+   "2": "AD2",
+   "39": "OUT0",
+   "38": "OUT1",
+   "37": null,
+   "36": "nOE1",
+   "35": "nOE2",
+   "34": "RW",
+   "31": "M2",
+   "40": "+5V",
+   "20": "GND"
+  }
+ },
+ "U2": {
+  "fp": "Package_DIP:DIP-32_W15.24mm_Socket",
+  "value": "SST39SF010A-70-4C-PHE",
+  "nets": {
+   "12": "A0",
+   "11": "A1",
+   "10": "A2",
+   "9": "A3",
+   "8": "A4",
+   "7": "A5",
+   "6": "A6",
+   "5": "A7",
+   "27": "A8",
+   "26": "A9",
+   "23": "A10",
+   "25": "A11",
+   "4": "A12",
+   "28": "A13",
+   "29": "A14",
+   "3": "GND",
+   "2": "GND",
+   "1": null,
+   "30": null,
+   "31": "nFWE",
+   "22": "nROM",
+   "24": "nRD",
+   "13": "D0",
+   "14": "D1",
+   "15": "D2",
+   "17": "D3",
+   "18": "D4",
+   "19": "D5",
+   "20": "D6",
+   "21": "D7",
+   "32": "+5V",
+   "16": "GND"
+  }
+ },
+ "U3": {
+  "fp": "Package_DIP:DIP-24_W15.24mm_Socket",
+  "value": "LH5116 / 2Kx8 SRAM (salvaged)",
+  "nets": {
+   "8": "A0",
+   "7": "A1",
+   "6": "A2",
+   "5": "A3",
+   "4": "A4",
+   "3": "A5",
+   "2": "A6",
+   "1": "A7",
+   "23": "A8",
+   "22": "A9",
+   "19": "A10",
+   "9": "D0",
+   "10": "D1",
+   "11": "D2",
+   "13": "D3",
+   "14": "D4",
+   "15": "D5",
+   "16": "D6",
+   "17": "D7",
+   "18": "nRAM1",
+   "20": "nRD",
+   "21": "nWR",
+   "24": "+5V",
+   "12": "GND"
+  }
+ },
+ "U4": {
+  "fp": "Package_DIP:DIP-24_W15.24mm_Socket",
+  "value": "LH5116 / 2Kx8 SRAM (salvaged)",
+  "nets": {
+   "8": "A0",
+   "7": "A1",
+   "6": "A2",
+   "5": "A3",
+   "4": "A4",
+   "3": "A5",
+   "2": "A6",
+   "1": "A7",
+   "23": "A8",
+   "22": "A9",
+   "19": "A10",
+   "9": "D0",
+   "10": "D1",
+   "11": "D2",
+   "13": "D3",
+   "14": "D4",
+   "15": "D5",
+   "16": "D6",
+   "17": "D7",
+   "18": "nRAM2",
+   "20": "nRD",
+   "21": "nWR",
+   "24": "+5V",
+   "12": "GND"
+  }
+ },
+ "U5": {
+  "fp": "Package_DIP:DIP-16_W7.62mm_Socket",
+  "value": "74LS139 (salvaged)",
+  "nets": {
+   "1": "GND",
+   "2": "+5V",
+   "3": "A15",
+   "4": null,
+   "5": "nLOW",
+   "6": null,
+   "7": "nROM",
+   "15": "nLOW",
+   "14": "A13",
+   "13": "A14",
+   "12": "nRAM1",
+   "11": "nUART",
+   "10": null,
+   "9": "nRAM2",
+   "16": "+5V",
+   "8": "GND"
+  }
+ },
+ "U9": {
+  "fp": "Package_DIP:DIP-14_W7.62mm_Socket",
+  "value": "74HCT00",
+  "nets": {
+   "1": "M2",
+   "2": "RW",
+   "3": "nRD",
+   "4": "RW",
+   "5": "RW",
+   "6": "nRW",
+   "9": "M2",
+   "10": "nRW",
+   "8": "nWR",
+   "12": "UART_INT",
+   "13": "UART_INT",
+   "11": "nIRQ",
+   "14": "+5V",
+   "7": "GND"
+  }
+ },
+ "U10": {
+  "fp": "Package_LCC:PLCC-44_THT-Socket",
+  "value": "TL16C550CFN",
+  "nets": {
+   "2": "D0",
+   "3": "D1",
+   "4": "D2",
+   "5": "D3",
+   "6": "D4",
+   "7": "D5",
+   "8": "D6",
+   "9": "D7",
+   "31": "A0",
+   "30": "A1",
+   "29": "A2",
+   "14": "+5V",
+   "15": "+5V",
+   "16": "nUART",
+   "24": "nRD",
+   "25": "GND",
+   "20": "nWR",
+   "21": "GND",
+   "28": "GND",
+   "39": "RST",
+   "33": "UART_INT",
+   "18": "UART_CLK",
+   "19": null,
+   "17": "RCLK",
+   "10": "RCLK",
+   "11": "MIDI_RX",
+   "13": null,
+   "40": "+5V",
+   "41": "+5V",
+   "42": "+5V",
+   "43": "+5V",
+   "36": null,
+   "37": null,
+   "38": null,
+   "35": null,
+   "26": null,
+   "27": null,
+   "32": null,
+   "1": null,
+   "12": null,
+   "23": null,
+   "34": null,
+   "44": "+5V",
+   "22": "GND"
+  }
+ },
+ "X2": {
+  "fp": "Oscillator:Oscillator_DIP-8",
+  "value": "8.000 MHz 5V",
+  "nets": {
+   "1": null,
+   "4": "GND",
+   "5": "X2_OUT",
+   "8": "+5V"
+  }
+ },
+ "R7": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "33",
+  "nets": {
+   "1": "X2_OUT",
+   "2": "UART_CLK"
+  }
+ },
+ "J2": {
+  "fp": "nes-midi:CUI_SDS-50J",
+  "value": "MIDI IN (SDS-50J)",
+  "nets": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": "MIDI_4",
+   "5": "MIDI_5"
+  }
+ },
+ "R5": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "220",
+  "nets": {
+   "1": "MIDI_4",
+   "2": "MIDI_A"
+  }
+ },
+ "D1": {
+  "fp": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+  "value": "1N4148",
+  "nets": {
+   "1": "MIDI_A",
+   "2": "MIDI_5"
+  }
+ },
+ "U11": {
+  "fp": "Package_DIP:DIP-6_W7.62mm_Socket",
+  "value": "H11L1M",
+  "nets": {
+   "1": "MIDI_A",
+   "2": "MIDI_5",
+   "3": null,
+   "4": "MIDI_RX",
+   "5": "GND",
+   "6": "+5V"
+  }
+ },
+ "R6": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1k",
+  "nets": {
+   "1": "+5V",
+   "2": "MIDI_RX"
+  }
+ },
+ "U8": {
+  "fp": "Package_DIP:DIP-14_W7.62mm_Socket",
+  "value": "74HCU04 (salvaged)",
+  "nets": {
+   "1": "XTAL_IN",
+   "2": "XTAL_DRV",
+   "3": "XTAL_DRV",
+   "4": "XTAL_CLK",
+   "5": "GND",
+   "6": null,
+   "9": "GND",
+   "8": null,
+   "11": "GND",
+   "10": null,
+   "13": "GND",
+   "12": null,
+   "14": "+5V",
+   "7": "GND"
+  }
+ },
+ "R8": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1M",
+  "nets": {
+   "1": "XTAL_IN",
+   "2": "XTAL_DRV"
+  }
+ },
+ "R9": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "220",
+  "nets": {
+   "1": "XTAL_DRV",
+   "2": "XTAL_OUT"
+  }
+ },
+ "Y1": {
+  "fp": "Crystal:Crystal_HC49-U_Vertical",
+  "value": "21.47727 MHz (salvaged)",
+  "nets": {
+   "1": "XTAL_IN",
+   "2": "XTAL_OUT"
+  }
+ },
+ "C20": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "22p",
+  "nets": {
+   "1": "XTAL_IN",
+   "2": "GND"
+  }
+ },
+ "C21": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "22p",
+  "nets": {
+   "1": "XTAL_OUT",
+   "2": "GND"
+  }
+ },
+ "X1": {
+  "fp": "Oscillator:Oscillator_DIP-8",
+  "value": "ALT CLOCK 20.000 MHz 5V (option)",
+  "nets": {
+   "1": null,
+   "4": "GND",
+   "5": "X1_OUT",
+   "8": "+5V"
+  }
+ },
+ "JP1": {
+  "fp": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+  "value": "CLK SEL 1-2 crystal, 2-3 can",
+  "nets": {
+   "1": "XTAL_CLK",
+   "2": "CLK_SEL",
+   "3": "X1_OUT"
+  }
+ },
+ "R10": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "33",
+  "nets": {
+   "1": "CLK_SEL",
+   "2": "CPU_CLK"
+  }
+ },
+ "U13": {
+  "fp": "Package_TO_SOT_THT:TO-92_Inline",
+  "value": "MCP130-450DI/TO",
+  "nets": {
+   "1": "nRST",
+   "2": "+5V",
+   "3": "GND"
+  }
+ },
+ "SW4": {
+  "fp": "Button_Switch_THT:SW_PUSH_6mm_H5mm",
+  "value": "RESET",
+  "nets": {
+   "1": "nRST",
+   "2": "GND"
+  }
+ },
+ "U6": {
+  "fp": "Package_DIP:DIP-16_W7.62mm_Socket",
+  "value": "74HC368 / 74LS368 (salvaged)",
+  "nets": {
+   "1": "nOE1",
+   "15": "nOE2",
+   "2": "CH0",
+   "3": "D0",
+   "4": "CH1",
+   "5": "D1",
+   "6": "CH2",
+   "7": "D2",
+   "10": "CH3",
+   "9": "D3",
+   "12": "BTN_A",
+   "11": "D0",
+   "14": "BTN_B",
+   "13": "D1",
+   "16": "+5V",
+   "8": "GND"
+  }
+ },
+ "U7": {
+  "fp": "Package_DIP:DIP-16_W7.62mm_Socket",
+  "value": "74HC368 / 74LS368 (salvaged)",
+  "nets": {
+   "1": "GND",
+   "15": "GND",
+   "2": "OUT0",
+   "3": "LED0",
+   "4": "OUT1",
+   "5": "LED1",
+   "6": "nRST",
+   "7": "RST",
+   "10": "GND",
+   "9": null,
+   "12": "GND",
+   "11": null,
+   "14": "GND",
+   "13": null,
+   "16": "+5V",
+   "8": "GND"
+  }
+ },
+ "SW1": {
+  "fp": "Button_Switch_THT:SW_DIP_SPSTx04_Piano_10.8x11.72mm_W7.62mm_P2.54mm",
+  "value": "MIDI CHANNEL",
+  "nets": {
+   "1": "CH0",
+   "2": "CH1",
+   "3": "CH2",
+   "4": "CH3",
+   "5": "GND",
+   "6": "GND",
+   "7": "GND",
+   "8": "GND"
+  }
+ },
+ "SW2": {
+  "fp": "Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx83-2LFS",
+  "value": "BUTTON A",
+  "nets": {
+   "1": "BTN_A",
+   "2": "GND"
+  }
+ },
+ "SW3": {
+  "fp": "Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx83-2LFS",
+  "value": "BUTTON B",
+  "nets": {
+   "1": "BTN_B",
+   "2": "GND"
+  }
+ },
+ "RN1": {
+  "fp": "Resistor_THT:R_Array_SIP9",
+  "value": "10k x8",
+  "nets": {
+   "1": "+5V",
+   "2": "CH0",
+   "3": "CH1",
+   "4": "CH2",
+   "5": "CH3",
+   "6": "BTN_A",
+   "7": "BTN_B",
+   "8": "nNMI",
+   "9": "nFWE"
+  }
+ },
+ "JP2": {
+  "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  "value": "FLASH WRITE ENABLE",
+  "nets": {
+   "1": "nWR",
+   "2": "nFWE"
+  }
+ },
+ "D2": {
+  "fp": "LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",
+  "value": "MIDI (green)",
+  "nets": {
+   "1": "LED0",
+   "2": "LED0_A"
+  }
+ },
+ "R11": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1k",
+  "nets": {
+   "1": "LED0_A",
+   "2": "+5V"
+  }
+ },
+ "D3": {
+  "fp": "LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",
+  "value": "STATUS (yellow)",
+  "nets": {
+   "1": "LED1",
+   "2": "LED1_A"
+  }
+ },
+ "R12": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1k",
+  "nets": {
+   "1": "LED1_A",
+   "2": "+5V"
+  }
+ },
+ "D4": {
+  "fp": "LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",
+  "value": "POWER (red)",
+  "nets": {
+   "1": "GND",
+   "2": "LED2_A"
+  }
+ },
+ "R13": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1k",
+  "nets": {
+   "1": "LED2_A",
+   "2": "+5V"
+  }
+ },
+ "R14": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "M2",
+   "2": "GND"
+  }
+ },
+ "R15": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "OUT0",
+   "2": "GND"
+  }
+ },
+ "R16": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "OUT1",
+   "2": "GND"
+  }
+ },
+ "R17": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "+5V",
+   "2": "RW"
+  }
+ },
+ "R18": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "+5V",
+   "2": "nOE1"
+  }
+ },
+ "R19": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "+5V",
+   "2": "nOE2"
+  }
+ },
+ "J1": {
+  "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal",
+  "value": "USB-C 5V IN",
+  "nets": {
+   "A5": "CC1",
+   "B5": "CC2",
+   "A9": "VBUS",
+   "B9": "VBUS",
+   "A12": "GND",
+   "B12": "GND",
+   "SH": "GND"
+  }
+ },
+ "R1": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "5.1k",
+  "nets": {
+   "1": "CC1",
+   "2": "GND"
+  }
+ },
+ "R2": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "5.1k",
+  "nets": {
+   "1": "CC2",
+   "2": "GND"
+  }
+ },
+ "F1": {
+  "fp": "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
+  "value": "MF-MSMF110-2 1.1A hold",
+  "nets": {
+   "1": "VBUS",
+   "2": "+5V"
+  }
+ },
+ "FB1": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "Ferrite bead, axial",
+  "nets": {
+   "1": "+5V",
+   "2": "+5VA"
+  }
+ },
+ "C1": {
+  "fp": "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
+  "value": "47u 16V",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C2": {
+  "fp": "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
+  "value": "100u 16V",
+  "nets": {
+   "1": "+5VA",
+   "2": "GND"
+  }
+ },
+ "C3": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C4": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C5": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C6": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C7": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C8": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C9": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C10": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C11": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C12": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C13": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5V",
+   "2": "GND"
+  }
+ },
+ "C14": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100n",
+  "nets": {
+   "1": "+5VA",
+   "2": "GND"
+  }
+ },
+ "R3": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "100 1%",
+  "nets": {
+   "1": "AD1",
+   "2": "GND"
+  }
+ },
+ "R4": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "100 1%",
+  "nets": {
+   "1": "AD2",
+   "2": "GND"
+  }
+ },
+ "R20": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "2k 1%",
+  "nets": {
+   "1": "AD1",
+   "2": "MIX"
+  }
+ },
+ "R21": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1.2k 1%",
+  "nets": {
+   "1": "AD2",
+   "2": "MIX"
+  }
+ },
+ "C15": {
+  "fp": "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
+  "value": "10u 16V",
+  "nets": {
+   "1": "MIX",
+   "2": "POT_TOP"
+  }
+ },
+ "RV1": {
+  "fp": "Potentiometer_THT:Potentiometer_Alps_RK09K_Single_Horizontal",
+  "value": "10k log",
+  "nets": {
+   "1": "GND",
+   "2": "WIPER",
+   "3": "POT_TOP"
+  }
+ },
+ "C16": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "1u",
+  "nets": {
+   "1": "WIPER",
+   "2": "INL_C"
+  }
+ },
+ "C17": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "1u",
+  "nets": {
+   "1": "WIPER",
+   "2": "INR_C"
+  }
+ },
+ "R22": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "INL_C",
+   "2": "IN1-"
+  }
+ },
+ "R23": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "10k",
+  "nets": {
+   "1": "INR_C",
+   "2": "IN2-"
+  }
+ },
+ "U12": {
+  "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "value": "TPA6111A2DR",
+  "nets": {
+   "2": "IN1-",
+   "6": "IN2-",
+   "3": "BYP",
+   "5": "RST",
+   "1": "AMP_L",
+   "7": "AMP_R",
+   "8": "+5VA",
+   "4": "GND"
+  }
+ },
+ "C18": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "1u",
+  "nets": {
+   "1": "BYP",
+   "2": "GND"
+  }
+ },
+ "R24": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "100k",
+  "nets": {
+   "1": "IN1-",
+   "2": "AMP_L"
+  }
+ },
+ "C19": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100p",
+  "nets": {
+   "1": "IN1-",
+   "2": "AMP_L"
+  }
+ },
+ "R25": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "100k",
+  "nets": {
+   "1": "IN2-",
+   "2": "AMP_R"
+  }
+ },
+ "C22": {
+  "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+  "value": "100p",
+  "nets": {
+   "1": "IN2-",
+   "2": "AMP_R"
+  }
+ },
+ "C23": {
+  "fp": "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+  "value": "220u 10V",
+  "nets": {
+   "1": "AMP_L",
+   "2": "OUT_L"
+  }
+ },
+ "C24": {
+  "fp": "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+  "value": "220u 10V",
+  "nets": {
+   "1": "AMP_R",
+   "2": "OUT_R"
+  }
+ },
+ "R26": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1k",
+  "nets": {
+   "1": "OUT_L",
+   "2": "GND"
+  }
+ },
+ "R27": {
+  "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+  "value": "1k",
+  "nets": {
+   "1": "OUT_R",
+   "2": "GND"
+  }
+ },
+ "J3": {
+  "fp": "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
+  "value": "AUDIO OUT 3.5mm",
+  "nets": {
+   "S": "GND",
+   "T": "OUT_L",
+   "R": "OUT_R"
+  }
+ },
+ "TP1": {
+  "fp": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+  "value": "GND",
+  "nets": {
+   "1": "GND"
+  }
+ },
+ "TP2": {
+  "fp": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+  "value": "M2",
+  "nets": {
+   "1": "M2"
+  }
+ },
+ "TP3": {
+  "fp": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+  "value": "CPU_CLK",
+  "nets": {
+   "1": "CPU_CLK"
+  }
+ },
+ "TP4": {
+  "fp": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+  "value": "nRST",
+  "nets": {
+   "1": "nRST"
+  }
+ },
+ "H1": {
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "nets": {}
+ },
+ "H2": {
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "nets": {}
+ },
+ "H3": {
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "nets": {}
+ },
+ "H4": {
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "nets": {}
+ }
+}
