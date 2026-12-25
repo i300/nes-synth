@@ -25,6 +25,10 @@ These system exclusive messages do it without opening the case:
 The Pico cannot read the flash chip. The synth program therefore adds itself up at power-up: a steady low buzz
 with only the MIDI light on means that it is damaged, and the second message repairs it.
 
+**Trying the module before the board exists** works: plug it in alone and look for "NES MIDI Synth" in a MIDI app. But it cannot
+tell that no flash chip is there and notes the program as written. So send the second message once it sits in the
+finished board.
+
 ## Building
 
 ```bash
