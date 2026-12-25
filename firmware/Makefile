@@ -10,6 +10,7 @@ nes-midi.bin: src/main.s src/board.cfg src/gen_tables.py FORCE
 	python3 src/gen_tables.py $(CPU_HZ) $(A4_HZ) > $(B)/tables.inc
 	ca65 -g -I $(B) -l $(B)/main.lst -o $(B)/main.o src/main.s
 	ld65 -C src/board.cfg -m $(B)/main.map -Ln $(B)/main.lbl -o $@ $(B)/main.o
+	python3 src/add_sum.py $@
 
 test: nes-midi.bin
 	test/run.sh $(CPU_HZ)

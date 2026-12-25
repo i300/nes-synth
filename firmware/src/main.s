@@ -99,10 +99,17 @@ pt_offl:  .res 4        ; bend + vibrato
 pt_offh:  .res 4
 st_cnt:   .res 4
 
+rom_ptr:  .res 2         ; start-up check only
+
 .bss
 rxbuf:    .res 256
 st_note:  .res 4 * STACK_MAX
 st_vel:   .res 4 * STACK_MAX
+
+.segment "SUM"
+rom_sum:  .res 2         ; filled in by src/add_sum.py
+.import __RODATA_LOAD__, __RODATA_SIZE__
+ROM_PAGES = >(__RODATA_LOAD__ + __RODATA_SIZE__ - 1) - $80 + 1
 
 .code
 ; ================================================================ power-up
@@ -178,8 +185,12 @@ ram_test:
   ram_pass $FF
   jmp ram_ok
 
+rom_bad:                ; steady low buzz, MIDI LED on
+  lda #LED_MIDI
+  bne buzz
 ram_bad:                ; steady low buzz, both LEDs on
   lda #LED_MIDI | LED_STAT
+buzz:
   sta PORT_CH
   lda #<PER_A2
   sta $4002
@@ -198,6 +209,33 @@ ram_ok:
   .endrepeat
   inx
   bne @clear
+
+; ---- program flash: the Pico cannot read back what it wrote, so the program adds itself up (about 0.1 s)
+  ldy #2                ; skip the stored sum. t0 = sum of bytes, t1 = sum of sums
+  lda #$80
+  sta rom_ptr + 1
+  ldx #<ROM_PAGES
+@byte:
+  lda (rom_ptr), y
+  clc
+  adc t0
+  sta t0
+  adc t1                ; the carry goes along too
+  sta t1
+  iny
+  bne @byte
+  inc rom_ptr + 1
+  dex
+  bne @byte
+  lda t0
+  cmp rom_sum
+  bne rom_bad
+  lda t1
+  cmp rom_sum + 1
+  bne rom_bad
+  stx t0
+  stx t1
+  stx rom_ptr + 1
 
 ; ---- UART: set up, then send two bytes to itself (this also proves its clock runs)
   lda #$83

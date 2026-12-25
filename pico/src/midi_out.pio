@@ -1,0 +1,9 @@
+; Serial transmitter, 8 bits, no parity, 1 stop bit, 8 clocks per bit. The pin is inverted outside the PIO,
+; because it switches Q1, which pulls the MIDI line low.
+.program midi_out
+.side_set 1 opt
+    pull       side 1 [7]       ; stop bit, or idle
+    set x, 7   side 0 [7]       ; start bit
+bit:
+    out pins, 1
+    jmp x-- bit        [6]

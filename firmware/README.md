@@ -52,6 +52,7 @@ only has whole-number periods, so high notes are slightly off: up to 14 cents by
 | Sign | Meaning |
 |---|---|
 | Steady low buzz, both lights on | RAM 1 (U3) failed its test |
+| Steady low buzz, only the MIDI light on | The program in the flash (U2) is damaged. Write it again |
 | Two alternating tones, lights alternate | The UART (U10) does not answer or has no clock (X2) |
 | Silent, STATUS steady | Self-test passed, waiting for MIDI |
 

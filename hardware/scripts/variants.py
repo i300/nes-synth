@@ -49,6 +49,7 @@ def circuit(C, add, R, BLOCKS, NOTES):
             R(r, '4.7k', gp, gp + 'B', x, 160.02, 90)
             add(q, 'Transistor_BJT', 'Q_NPN_EBC', '2N3904', 'Package_TO_SOT_THT:TO-92_Inline', {1: 'GND', 2: gp + 'B', 3: net}, [(1, x + 16.51, 167.64, 0)])
         R('R32', '10k', 'A15', '+5V', 648.97, 184.15, 90)
+        R('R38', '1k', 'nFWE', '+5V', 685.8, 184.15, 90)     # RN1 alone (10k) is slow: the write line needs a clean edge
         # line out: one signal, balanced by impedance, so mono (TS) and balanced (TRS) cables both work
         R('R36', '100 1%', 'OUT_L', 'LINE_T', 624.84, 226.06, 90)
         R('R37', '100 1%', 'GND', 'LINE_R', 624.84, 241.3, 90)
@@ -96,7 +97,7 @@ def board(P, CEN, SILK, REFPOS, W, H):
         CEN.update({'C3': (118.8, 74, 90), 'C4': (118.8, 31, 90), 'TP1': (92, 14, 0), 'R36': (122.5, 4, 0), 'R37': (122.5, 7.5, 0)})
         for i, r in enumerate(('R18', 'R15', 'R14', 'R19', 'R16', 'R17')): CEN[r] = (122.5 + 10.6 * (i // 3), 14.5 + 3.5 * (i % 3), 0)
         CEN.update({'F1': (40, 4, 0), 'C1': (40, 11, 0), 'X2': (63, 107.5, 0), 'R7': (49, 107.5, 0), 'C12': (104.5, 104, 90),
-                    'Q1': (40, 22, 0), 'R33': (40, 17.5, 0), 'Q2': (40, 32, 0), 'R34': (40, 27.5, 0), 'Q3': (40, 42, 0), 'R35': (40, 37.5, 0), 'R32': (40, 47.5, 0)})
+                    'Q1': (40, 22, 0), 'R33': (40, 17.5, 0), 'Q2': (40, 32, 0), 'R34': (40, 27.5, 0), 'Q3': (40, 42, 0), 'R35': (40, 37.5, 0), 'R32': (40, 47.5, 0), 'R38': (40, 51, 0)})
         REFPOS.update({'Q1': (-4.5, 0), 'Q2': (-4.5, 0), 'Q3': (-4.5, 0)})
 BACK = (30, 108) if VARIANT == 'pico-2' else (80, 112)   # name on the back of the board
 REV = 'D' if VARIANT == 'pico-2' else 'C'

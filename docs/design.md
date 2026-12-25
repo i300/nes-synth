@@ -77,8 +77,8 @@ USB-C -> Pico 2 board -> transistor --'
 - MIDI is serial data at 31250 bits per second. A byte takes 0.32 ms, and a note message (3 bytes) about 1 ms.
 - The UART raises the CPU's interrupt. The program copies the bytes into a 256-byte queue in RAM, and the main
   loop turns them into writes to the sound registers at `$4000-$4015`.
-- For USB MIDI, the Pico is the USB device. It would unpack each USB message and send the same serial bytes through Q1.
-  The synth program cannot tell the two sources apart, so it needs no change.
+- For USB MIDI, the Pico is the USB device. It unpacks each USB message and sends the same serial bytes through Q1.
+  The synth program cannot tell the two sources apart.
 - Both sources can only pull the line low, so neither damages the other. Bytes sent at the same moment would garble.
 - To update the program, the Pico holds the CPU in reset. The CPU then lets go of the address and data lines, and the
   Pico drives them to erase and write the flash. When it releases reset, the CPU starts the new program.
@@ -88,7 +88,7 @@ USB-C -> Pico 2 board -> transistor --'
 **The Pico 2 version was chosen.** The serial version stays for reference.
 
 `hardware/` holds the base board, with USB-C for power only. Two complete versions add programming over USB. Each has
-its own KiCad project and case file. Both are designed and checked, but **the software for either one is not written**.
+its own KiCad project and case file. Both are designed and checked, but only the Pico version has [software](../pico/README.md), which has not run on hardware yet.
 
 ![Both versions from the rear](images/usb-versions.png)
 
@@ -100,9 +100,9 @@ its own KiCad project and case file. Both are designed and checked, but **the so
 | Who writes the flash | the NES CPU, with a loader in the flash | the Pico, while the CPU is held in reset |
 | A bad update | safe while the loader is intact; if not, the chip needs a programmer | can always be redone |
 | MIDI from a computer | needs a bridge program, because the computer sees a serial port | can appear as a normal USB MIDI device |
-| Other added parts | 1 diode, 1 resistor, 2 sockets | 3 transistors, 4 resistors, 2 sockets |
+| Other added parts | 1 diode, 1 resistor, 2 sockets | 3 transistors, 5 resistors, 2 sockets |
 | Parts removed | J1, R1, R2 | J1, R1, R2, JP2 |
-| Software to write | loader in the synth program, update script | Pico program, update script |
+| Software | not written: loader in the synth program, update script | [written](../pico/README.md), not yet run on hardware |
 
 In both, the module brings power in through its own connector, sits in sockets, and shares the MIDI input line. So use
 USB or the MIDI port for notes, not both at once. The serial version prints the same parts as the base except for the rear panel. The Pico version has its own set in `enclosure/stl/pico-2/`.
@@ -127,7 +127,8 @@ Adafruit warns about Apple chargers and laptops. The 3D view shows the Raspberry
 - GP26-GP28 do not accept 5 V. Each switches a transistor: Q1 pulls the MIDI line low, Q2 flash write enable, Q3 reset.
   The Pico program must therefore invert these three signals.
 - R32 pulls A15 high, which selects the flash while the CPU is in reset.
-- The Pico cannot read the flash back. The synth program should check itself at start-up instead.
+- The Pico cannot read the flash back. The synth program checks itself at start-up instead.
+- R38 (1k) pulls the flash write line up quickly after Q2 lets go. The 10k in RN1 alone gives a slow edge.
 - The UART moved to the front, to make room.
 
 **Rear panel of the Pico version.** Every connector ends 1.85 mm past the board edge, level with the outside of the
@@ -166,7 +167,7 @@ from that picture: measure it on the real board before printing.
 | Check | Result |
 |---|---|
 | Schematic electrical rules | 0 violations |
-| KiCad netlist against the intended circuit | Pico version: 97 nets, 493 pins, 0 differences (base: 91 and 449) |
+| KiCad netlist against the intended circuit | Pico version: 97 nets, 495 pins, 0 differences (base: 91 and 449) |
 | Board design rules, unrouted nets, match with schematic | 0 / 0 / 0 |
 | Case against board, overlap | none |
 | Sliding the board into the base, 8 positions | clear |

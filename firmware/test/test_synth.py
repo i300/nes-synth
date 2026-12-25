@@ -9,12 +9,12 @@ RATE = 48000
 START = 300     # ms: well after the self-test
 
 class Run:
-    def __init__(self, name, script, seconds, **opt):
+    def __init__(self, name, script, seconds, rom=os.path.join(FW, 'nes-midi.bin'), **opt):
         base = os.path.join(OUT, name)
         lines = [' '.join([str(t), k] + [('%02X' % b if k in ('midi', 'damaged') else str(b)) for b in v]) for t, k, *v in script]
         open(base + '.txt', 'w').write('\n'.join(lines) + '\n')
         o = dict(hz=repr(HZ), seconds=seconds, head=LBL['rx_head'], tail=LBL['rx_tail']); o.update(opt)
-        subprocess.run([os.path.join(FW, 'build', 'board'), os.path.join(FW, 'nes-midi.bin'), base + '.txt', base]
+        subprocess.run([os.path.join(FW, 'build', 'board'), rom, base + '.txt', base]
                        + ['%s=%s' % kv for kv in o.items()], check=True)
         self.w, self.led, self.stat, self.ready = [], [], {}, None
         for l in open(base + '.log'):
@@ -244,6 +244,11 @@ check('button A at power-up: 440 Hz, no UART needed', p is not None and abs(p - 
 r = Run('tone_noram', [(0, 'buttons', 1)], .5, uart=0, bad_ram=5); p = r.heard(0, 100, 490); check('  and no RAM needed', abs(p - 69) < .05)
 for a in (0, 0x1FD, 0x7FF):
     r = Run('badram', [], .5, bad_ram=a); p = r.heard(0, 200, 490); check('bad RAM at $%04X: low buzz' % a, r.ready is None and p is not None and abs(p - 45) < .1 and r.led[-1][1] == 3)
+rom = bytearray(open(os.path.join(FW, 'nes-midi.bin'), 'rb').read())
+for at in (0, 3000, len(rom[:-6].rstrip(b'\xff')) - 1):
+    bad = os.path.join(OUT, 'bad.bin'); rom[at] ^= 4; open(bad, 'wb').write(rom); rom[at] ^= 4
+    r = Run('badrom', [], .6, rom=bad); p = r.heard(0, 300, 590)
+    check('damaged program at $%04X: low buzz, MIDI light' % (0x8000 + at), r.ready is None and p is not None and abs(p - 45) < .1 and r.led[-1][1] == 1)
 for name, o in (('missing', dict(uart=0)), ('without its clock', dict(uart_hz=0))):
     r = Run('baduart', [], 1.5, **o); check('UART %s: two-tone alarm' % name, r.ready is None and len(r.led) >= 4 and r.level(0, 300, 1400) > 100)
 r = Run('noram2', [on(S, 60)], .5, ram2=0); check('works without RAM 2 (U4)', r.sounding(S + 90) == [60])

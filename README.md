@@ -41,6 +41,7 @@ Every salvaged chip sits in a socket; the crystal is soldered. New parts are in 
 | `docs/design.md` | How the circuit works, memory map, jumpers, bring-up, open questions, sources |
 | `docs/schematic.pdf` | Schematic |
 | `firmware/` | The program for the CPU, ready to flash (`nes-midi.bin`), its tests and manual |
+| `pico/` | The program for the USB module: USB MIDI and writing the flash |
 | `hardware/fab/` | Gerbers and drill files (zip), BOM, placement file |
 | `hardware/scripts/` | The generators: `gen_schematic.py` defines every connection, `gen_board.py` the placement |
 | `enclosure/stl/` | Print files |
@@ -64,7 +65,7 @@ They expect macOS with KiCad 10 and SolidCraft in `/Applications`.
 ## USB versions
 
 The chosen board is `hardware/pico-2`: a Pico 2 compatible module with USB-C loads the program and will carry USB MIDI. A second version
-uses a USB serial module. **The USB software is not written yet.**
+uses a USB serial module. The [Pico program](pico/README.md) is written and its logic tested, but **not yet compiled for the Pico**.
 [The comparison](docs/design.md#two-usb-versions) explains the difference. Build them with `VARIANT=usb-serial` or
 `VARIANT=pico-2` in front of any script in `hardware/scripts` or `enclosure`. Their case files are `enclosure/nes-style-case-*.sc`, and
 the Pico version prints from `stl/pico-2/`, the others from `stl/`.
