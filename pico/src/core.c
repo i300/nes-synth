@@ -21,7 +21,7 @@ int usb_midi_packet(usb_midi_t *m, const uint8_t p[4], uint8_t out[3], int *comm
         return 0;
     }
     if (n && !(p[1] & 0x80)) return 0;                                   // not a message
-    for (int i = 0; i < n; i++) out[i] = p[1 + i];
+    for (int i = 0; i < n && i < 3; i++) out[i] = p[1 + i];
     return n;
 }
 

@@ -65,7 +65,7 @@ They expect macOS with KiCad 10 and SolidCraft in `/Applications`.
 ## USB versions
 
 The chosen board is `hardware/pico-2`: a Pico 2 compatible module with USB-C loads the program and will carry USB MIDI. A second version
-uses a USB serial module. The [Pico program](pico/README.md) is written and its logic tested, but **not yet compiled for the Pico**.
+uses a USB serial module. The [Pico program](pico/README.md) is compiled and its logic tested, but it has **not run on real hardware**.
 [The comparison](docs/design.md#two-usb-versions) explains the difference. Build them with `VARIANT=usb-serial` or
 `VARIANT=pico-2` in front of any script in `hardware/scripts` or `enclosure`. Their case files are `enclosure/nes-style-case-*.sc`, and
 the Pico version prints from `stl/pico-2/`, the others from `stl/`.

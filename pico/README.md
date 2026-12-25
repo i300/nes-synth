@@ -7,7 +7,8 @@ Runs on the USB-C module in U14, a Waveshare RP2350-Plus-M or a Raspberry Pi Pic
 - **Writing the synth program.** The file for the Pico contains `firmware/nes-midi.bin`. At power-up the Pico compares it with
   the last one it wrote. If it differs, the Pico holds the NES CPU in reset and writes the flash chip, which takes about 0.3 s.
 
-**Not compiled for the Pico yet, and never run on real hardware.** Only the logic in `src/core.c` is tested, on a computer.
+`nes-midi.uf2` is compiled and ready to copy to the module. **It has never run on real hardware.** The logic in `src/core.c` is tested on a
+computer, and the finished file is checked for its contents, USB descriptors and MIDI timing. Pin handling and start-up are untested.
 
 ## Updating
 
@@ -24,6 +25,13 @@ These system exclusive messages do it without opening the case:
 The Pico cannot read the flash chip. The synth program therefore adds itself up at power-up: a steady low buzz
 with only the MIDI light on means that it is damaged, and the second message repairs it.
 
+## Building
+
+```bash
+pico/get_tools.sh     # once: about 1.6 GB in pico/tools, ignored by git. Needs git, uv and an Apple chip
+pico/build.sh         # after every change here or to firmware/nes-midi.bin
+```
+
 ## Files
 
 | Path | Contents |
@@ -31,6 +39,7 @@ with only the MIDI light on means that it is damaged, and the second message rep
 | `src/core.c` | USB MIDI unpacking, flash writing, queue: everything that can be tested without a Pico |
 | `src/main.c` | Pins, USB, start-up |
 | `src/midi_out.pio` | The 31250 baud transmitter, inverted for the transistor Q1 |
+| `test/check_uf2.py` | Checks the finished file; `build.sh` runs it |
 | `test/run.sh` | Writes the program into a model of the flash chip, then plays it on the emulated board. Run `make test` in `firmware/` first |
 
 The USB vendor id (`CAFE`) is a placeholder for testing. A product for sale needs its own.
