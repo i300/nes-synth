@@ -5,7 +5,9 @@ CIRCUIT below is the single source of truth for connectivity. After generation,
 check_netlist.py compares KiCad's own exported netlist against it.
 """
 import json, math, os, re, uuid
-HERE = os.path.dirname(os.path.abspath(__file__)); HW = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__))
+import variants
+HW, LIB, NAME = variants.OUT, variants.TOP + '/lib', variants.NAME
 KISYM = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols/'
 NS = uuid.UUID('6ba7b810-9dad-11d1-80b4-00c04fd430c8')
 _n = [0]
@@ -57,6 +59,7 @@ CUSTOM = [
  box_symbol('TLV4112IP', 'U', 'Dual 300 mA op amp used as headphone amplifier, DIP-8', 'Package_DIP:DIP-8_W7.62mm_Socket', 'https://www.ti.com/lit/ds/symlink/tlv4112.pdf',
    [(2,'1IN-',I),(6,'2IN-',I),None,(3,'1IN+',I),(5,'2IN+',I)], [(1,'1OUT',O),(7,'2OUT',O)], [(8,'VDD',P)], [(4,'GND',P)], 20.32),
 ]
+CUSTOM += variants.symbols(box_symbol)
 
 # ---------------------------------------------------------------- library access
 def block(text, start):
@@ -199,6 +202,7 @@ BLOCKS = [('CPU + APU (salvaged RP2A03)',35.56,45.72,116.84,152.4),('PROGRAM FLA
  ('POWER',393.7,200.66,580.39,284.48),('AUDIO: 2A03 DAC LOADS, MIX, VOLUME, 3.5 mm OUT',393.7,289.56,580.39,374.65)]
 NOTES = [(121.92,187.96,'$0000 RAM1 | $2000 UART | $4000 CPU internal (APU, $4016 channel switch, $4017 buttons) | $6000 RAM2 | $8000-$FFFF flash'),
  (396.24,373.38,'R3/R4 load the 2A03 current-mode DACs. R20/R21 set the pulse : triangle/noise/DPCM balance.')]
+variants.circuit(C, add, R, BLOCKS, NOTES)
 
 # ---------------------------------------------------------------- emit
 g = lambda v: ('%.4f' % v).rstrip('0').rstrip('.')
@@ -219,7 +223,7 @@ def main():
         for k, v, vx, vy, hide in (('Reference', ref, fx[0], fx[1], hide_ref), ('Value', value, fx[2], fx[3], False), ('Footprint', fp, x, y, True)):
             o.append('\t\t(property "%s" "%s" (at %s %s %d) (effects (font (size 1.27 1.27))%s%s))' % (k, v, g(vx), g(vy), prot, '' if fx[4] == 'c' else ' (justify left)', ' (hide yes)' if hide else ''))
         for p in pinnums: o.append('\t\t(pin "%s" (uuid "%s"))' % (p, uid('%s.%d.%s' % (ref, unit, p))))
-        o.append('\t\t(instances (project "nes-midi" (path "/%s" (reference "%s") (unit %d))))\n\t)' % (ROOT, ref, unit))
+        o.append('\t\t(instances (project "%s" (path "/%s" (reference "%s") (unit %d))))\n\t)' % (NAME, ROOT, ref, unit))
         body.append('\n'.join(o))
     def power(net, x, y, d):
         pwrn[0] += 1
@@ -230,7 +234,7 @@ def main():
         used[('power', net)] = 1
         tx, ty = x + d[0] * (3.2 + len(net) * 0.5), y + d[1] * off
         j = ''
-        body.append('\t(symbol (lib_id "power:%s") (at %s %s %d) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "%s")\n\t\t(property "Reference" "%s" (at %s %s 0) (effects (font (size 1.27 1.27)) (hide yes)))\n\t\t(property "Value" "%s" (at %s %s %d) (effects (font (size 1 1))%s))\n\t\t(pin "1" (uuid "%s"))\n\t\t(instances (project "nes-midi" (path "/%s" (reference "%s") (unit 1))))\n\t)' % (net, g(x), g(y), rot, uid(n), n, g(x), g(y), net, g(tx), g(ty), rot if rot in (90, 270) else 0, j if rot not in (90,270) else j, uid(n + 'p'), ROOT, n))
+        body.append('\t(symbol (lib_id "power:%s") (at %s %s %d) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "%s")\n\t\t(property "Reference" "%s" (at %s %s 0) (effects (font (size 1.27 1.27)) (hide yes)))\n\t\t(property "Value" "%s" (at %s %s %d) (effects (font (size 1 1))%s))\n\t\t(pin "1" (uuid "%s"))\n\t\t(instances (project "%s" (path "/%s" (reference "%s") (unit 1))))\n\t)' % (net, g(x), g(y), rot, uid(n), n, g(x), g(y), net, g(tx), g(ty), rot if rot in (90, 270) else 0, j if rot not in (90,270) else j, uid(n + 'p'), NAME, ROOT, n))
     for ref, c in C.items():
         ps = pins(c['lib'], c['sym'])
         miss = set(ps) - set(c['nets'])
@@ -245,14 +249,14 @@ def main():
                 f = (x + 2.54, y - 1.27, x + 2.54, y + 1.27, 'left') if rot in (0, 180) else (x, y - 4.2, x, y - 2.3, 'c')
                 if rot in (90, 270):  # text angle is relative to the symbol: 90 -> horizontal
                     pass
-            elif c['sym'] in ('LED', 'SW_Push', 'Crystal'): f = (x, y - 5.6, x, y - 3.7, 'c')
+            elif c['sym'] in ('LED', 'D_Schottky', 'SW_Push', 'Crystal'): f = (x, y - 5.6, x, y - 3.7, 'c')
             elif c['sym'] == 'D': f = (x + 6, y - 1.27, x + 6, y + 1.27, 'c')
             elif c['sym'] == 'R_Potentiometer': f = (x + 6.5, y - 1.27, x + 6.5, y + 1.27, 'c')
             elif c['sym'] in ('AudioJack3', 'SW_DIP_x04', 'Conn_01x02_Pin', 'Conn_01x03_Pin'): f = (x, y - 11.5, x, y - 9.5, 'c')
             elif c['sym'] in ('TestPoint', 'MountingHole'): f = (x, y - 7.1, x, y - 5.2, 'c')
             elif c['lib'] == '74xx' and max(ys) < 6 and len(mine) < 5: f = (x, y - 7, x, y - 5.1, 'c')
             else:
-                hh = max(max(ys), -min(ys)); f = (x + 2.54, y - hh - 2.6, x + 2.54, y - hh - 0.6, 'left')
+                hh = max(max(ys), -min(ys)) + (5.08 if ref == 'U14' else 0); f = (x + 2.54, y - hh - 2.6, x + 2.54, y - hh - 0.6, 'left')
             inst(c['lib'], c['sym'], ref, c['value'], c['fp'], x, y, rot, unit, mine, fields=f)
             for num, (u, px, py, a, t) in mine.items():
                 X, Y = xf(x, y, rot, px, py); ang = math.radians(a + rot + 180)
@@ -286,7 +290,7 @@ def main():
             a, b = k(*s[:2]), k(*s[2:])
             if p in (a, b): continue
             if min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1]): cnt[p] += 2
-    out = ['(kicad_sch\n\t(version 20250114)\n\t(generator "eeschema")\n\t(generator_version "9.0")\n\t(uuid "%s")\n\t(paper "A2")' % ROOT,
+    out = ['(kicad_sch\n\t(version 20250114)\n\t(generator "eeschema")\n\t(generator_version "9.0")\n\t(uuid "%s")\n\t(paper %s)' % (ROOT, variants.PAPER),
       '\t(title_block (title "NES CPU MIDI Synthesizer") (rev "C") (company "nes-midi") (comment 1 "MIDI in, RP2A03 sound, 3.5 mm audio out") (comment 2 "Generated by hardware/scripts/gen_schematic.py"))', '\t(lib_symbols']
     body2 = []
     for key in [k_ for k_ in used if len(k_) == 2]:
@@ -304,11 +308,11 @@ def main():
         out.append('\t(text "%s" (exclude_from_sim no) (at %s %s 0) (effects (font (size 2.2 2.2) (bold yes)) (justify left bottom)) (uuid "%s"))' % (t, g(x1 + 1), g(y1 - 1), uid()))
     for x, y, t in NOTES: out.append('\t(text "%s" (exclude_from_sim no) (at %s %s 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid "%s"))' % (t, g(x), g(y), uid()))
     out += body + ['\t(sheet_instances (path "/" (page "1")))\n\t(embedded_fonts no)\n)']
-    open(HW + '/nes-midi.kicad_sch', 'w').write('\n'.join(out) + '\n')
-    open(HW + '/lib/nes-midi.kicad_sym', 'w').write('(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "kicad_symbol_editor")\n\t(generator_version "9.0")\n%s\n)\n' % '\n'.join(CUSTOM))
-    open(HW + '/sym-lib-table', 'w').write('(sym_lib_table\n  (version 7)\n  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/lib/nes-midi.kicad_sym")(options "")(descr "Project symbols"))\n)\n')
-    open(HW + '/fp-lib-table', 'w').write('(fp_lib_table\n  (version 7)\n  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/lib/nes-midi.pretty")(options "")(descr "Project footprints"))\n)\n')
-    json.dump({r: {'fp': c['fp'], 'value': c['value'], 'nets': c['nets']} for r, c in C.items()}, open(HW + '/scripts/circuit.json', 'w'), indent=1)
+    open(HW + '/' + NAME + '.kicad_sch', 'w').write('\n'.join(out) + '\n')
+    open(LIB + '/nes-midi.kicad_sym', 'w').write('(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "kicad_symbol_editor")\n\t(generator_version "9.0")\n%s\n)\n' % '\n'.join(CUSTOM))
+    open(HW + '/sym-lib-table', 'w').write('(sym_lib_table\n  (version 7)\n  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/' + ('../' if variants.VARIANT else '') + 'lib/nes-midi.kicad_sym")(options "")(descr "Project symbols"))\n)\n')
+    open(HW + '/fp-lib-table', 'w').write('(fp_lib_table\n  (version 7)\n  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/' + ('../' if variants.VARIANT else '') + 'lib/nes-midi.pretty")(options "")(descr "Project footprints"))\n)\n')
+    json.dump({r: {'fp': c['fp'], 'value': c['value'], 'nets': c['nets']} for r, c in C.items()}, open(HW + ('/build' if variants.VARIANT else '/scripts') + '/circuit.json', 'w'), indent=1)
     import subprocess, sys; subprocess.check_call([sys.executable, HERE + '/project_settings.py'])
     # MIDI jack footprint, CUI SDS-J datasheet p.3 (top view, panel side towards +y here)
     f = ['(footprint "CUI_SDS-50J" (version 20241229) (generator "nes-midi") (layer "F.Cu")\n  (descr "5-pin DIN 180deg right-angle jack, CUI/Same Sky SDS-50J, from datasheet 10/08/2019 p.3") (attr through_hole)',
@@ -320,5 +324,6 @@ def main():
         f.append('  (fp_rect (start %g %g) (end %g %g) (stroke (width %g) (type solid)) (fill no) (layer "%s"))' % (x1, y1, x2, y2, w, lay))
     for a in ((-10.12, -13.8, 10.12, -13.8), (-10.12, -13.8, -10.12, .5), (10.12, -13.8, 10.12, .5)):
         f.append('  (fp_line (start %g %g) (end %g %g) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))' % a)
-    open(HW + '/lib/nes-midi.pretty/CUI_SDS-50J.kicad_mod', 'w').write('\n'.join(f) + '\n)\n')
+    open(LIB + '/nes-midi.pretty/CUI_SDS-50J.kicad_mod', 'w').write('\n'.join(f) + '\n)\n')
+    variants.footprints(LIB + '/nes-midi.pretty')
 if __name__ == '__main__': main()

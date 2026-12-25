@@ -6,7 +6,9 @@ Run with KiCad's bundled python (see build_board.sh). `place` as argument stops 
 import hashlib, json, math, os, re, subprocess, sys, xml.etree.ElementTree as ET
 import pcbnew
 from pcbnew import VECTOR2I, FromMM, ToMM
-HERE = os.path.dirname(os.path.abspath(__file__)); HW = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import variants
+HW, LIB, NAME = variants.OUT, variants.TOP + '/lib', variants.NAME
 FPS = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/'
 W, H, OX, OY = 160.02, 135.89, 50.8, 50.8      # board size and origin on the page
 JX = 143  # audio jack, rear edge; its footprint carries the notched part of the board edge
@@ -47,13 +49,13 @@ CEN = {
 REFPOS = {  # reference text offset from the courtyard centre, where the centre is occupied
  'C1': (5, 0), 'C2': (0, -4.4), 'C15': (-5, 0), 'C18': (-5, 0), 'C23': (-5.6, 3), 'C24': (0, 5.2), 'JP1': (0, 2.8), 'JP2': (-3.2, 0), 'RN1': (-13.6, 0), 'U13': (0, 3.6),
  'TP1': (0, 2.4), 'TP2': (0, 2.4), 'TP3': (0, 2.4), 'TP4': (0, 2.4), 'J3': (0, 2.2), 'RV1': (0, -5.6), 'SW2': (0, -5.6), 'SW3': (0, -5.6)}
-WIDE = {'VBUS': 0.5, '+5VA': 0.5}
+WIDE = {'VBUS': 0.5, '+5VA': 0.5, **variants.WIDE}
 PLANE = {'GND': 0.4, '+5V': 0.4}
 mm = lambda x, y: VECTOR2I(FromMM(x + OX), FromMM(y + OY))
 snap = lambda v: round(v / 0.254) * 0.254
 
 def main():
-    path = HW + '/nes-midi.kicad_pcb'
+    path = HW + '/' + NAME + '.kicad_pcb'
     if os.path.exists(path): os.remove(path)
     b = pcbnew.NewBoard(path); b.SetCopperLayerCount(4)
     b.SetLayerName(pcbnew.In1_Cu, 'GND.Cu'); b.SetLayerName(pcbnew.In2_Cu, 'PWR.Cu')
@@ -68,7 +70,7 @@ def main():
     fps = {}
     for ref, c in comps.items():
         lib, name = c.find('footprint').text.split(':')
-        f = pcbnew.FootprintLoad(HW + '/lib/nes-midi.pretty' if lib == 'nes-midi' else FPS + lib + '.pretty', name)
+        f = pcbnew.FootprintLoad(LIB + '/nes-midi.pretty' if lib == 'nes-midi' else FPS + lib + '.pretty', name)
         if f is None: raise SystemExit('footprint missing: %s %s:%s' % (ref, lib, name))
         f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetExcludedFromBOM(ref[0] == 'H' or ref[:2] == 'TP'); f.SetValue(c.find('value').text)
         f.SetPath(pcbnew.KIID_PATH('/' + c.find('tstamps').text.split()[0])); b.Add(f)
@@ -100,7 +102,7 @@ def main():
         o.SetTextThickness(FromMM(max(0.15, size * .15))); o.SetTextAngleDegrees(rot); b.Add(o)
         if layer == pcbnew.B_SilkS: o.SetMirrored(True)
     for a in SILK: text(*a)
-    text('NES-MIDI rev C', 80, 112, 2, 0, pcbnew.B_SilkS)
+    text('NES-MIDI rev C', *variants.BACK, 2, 0, pcbnew.B_SilkS)
     b.BuildListOfNets()
     if 'place' not in sys.argv: route(b, nets)
     for layer, net in ((pcbnew.In1_Cu, 'GND'), (pcbnew.In2_Cu, '+5V'), (pcbnew.F_Cu, 'GND'), (pcbnew.B_Cu, 'GND')):
@@ -153,4 +155,5 @@ def route(b, nets):
 
 SILK = [('USB-C 5V', 20, 12), ('MIDI CH', 72, 17), ('AUDIO OUT', 143, 17.5), ('POWER', 11.5, 125), ('BUTTON A', 23.5, 116), ('BUTTON B', 43.5, 116),
         ('VOLUME', 66, 118), ('MIDI IN', 133.5, 118), ('MIDI', 120.5, 126), ('STATUS', 146.5, 125), ('NES-MIDI  rev C', 107, 6, 1.8)]
+variants.board(P, CEN, SILK, REFPOS, W, H)
 if __name__ == '__main__': main()

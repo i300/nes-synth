@@ -11,3 +11,4 @@ hardware/build/
 enclosure/build/
 *.sc.bak
 .~*
+hardware/*/build/

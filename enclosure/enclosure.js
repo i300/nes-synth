@@ -3,6 +3,7 @@
 // Millimetres. Origin: front-left corner of the PCB, x right, y to the rear, z = 0 PCB underside.
 // NES proportions come from the dimensions.com drawing (256 x 203 x 88.9 mm) and Commons photos.
 const commands = [];
+// build.sh puts VARIANT in front: "" (USB-C on the board), "pico-2" or "usb-serial" (module in sockets, so the port sits higher)
 const family = f => new Proxy({}, { get: (_, c) => params => commands.push({ command: `${f}.${c}`, params }) });
 const solid = family("solid"), sketch = family("sketch"), appearance = family("appearance");
 
@@ -80,7 +81,8 @@ for (const t of [BASE, PLATE]) {
 
 // ---- Rear panel: dark gray, drops in from above
 prismY(lower(T + 0.2, FLOOR + SLOP, SEAM - SLOP), RY, RY + PAN, "new", "Rear panel body", REAR);
-box([20 - 6.3, RY - 1, -0.25], [20 + 6.3, RY + PAN + 1, 6.75], "cut", "USB-C plug opening", REAR);
+const USB = { "": [20, 3.25, 11], "pico-2": [21, 15.1, 7], "usb-serial": [20, 15.85, 7.8] }[VARIANT];   // port centre x, z and label height
+box([USB[0] - 6.3, RY - 1, USB[1] - (VARIANT ? 4 : 3.5)], [USB[0] + 6.3, RY + PAN + 1, USB[1] + (VARIANT ? 4 : 3.5)], "cut", "USB plug opening", REAR);
 box([72.14 - 6.3, RY - 1, 5.5], [72.14 + 6.3, RY + PAN + 1, 13], "cut", "MIDI channel switch opening", REAR);
 cyl([143, RY - 1, 4.09], 11, PAN + 2, "Y", "cut", "Audio plug opening", REAR);
 
@@ -158,14 +160,21 @@ letters("port text", PLATE, YF, false, 0.6, [["MIDI", PORT[0] - 11.4, -2.6, 2.2]
 letters("port title", FS, YF, false, 0.6, [["MIDI IN", PORT[0], 28.5, 3]]);
 letters("button A text", "Button A", YF - 3.5, false, 0.6, [["MODE", BTN[0], BZ, 2.6]]);
 letters("button B text", "Button B", YF - 3.5, false, 0.6, [["SOUND", BTN[1], BZ, 2.6]]);
-letters("rear text", REAR, RY + PAN, true, 0.5, [["USB 5V", 20, 11, 2.8], ["MIDI CHANNEL", 72.14, 17.5, 2.8], ["AUDIO", 143, 14, 2.8]]);
+letters("rear text", REAR, RY + PAN, true, 0.5, [[VARIANT ? "USB" : "USB 5V", USB[0], USB[2], 2.8], ["MIDI CHANNEL", 72.14, 17.5, 2.8], ["AUDIO", 143, 14, 2.8]]);
 
 // ---- Stand-ins for the parts KiCad has no 3D model for (datasheet envelopes; not printed)
 box([PORT[0] - 10, -0.5, PT], [PORT[0] + 10, 15.3, 22.7], "new", "SDS-50J envelope", "standin DIN jack");
 box([POT[0] - 4.9, 0.4, PT], [POT[0] + 4.9, 9.6, 13.6], "new", "RK09K body envelope", "standin pot");
 cyl([POT[0], -0.4, POT[1]], 7.2, 1, "Y", "join", "RK09K collar", "standin pot");
 cyl([POT[0], -12.8, POT[1]], 6, 14, "Y", "join", "RK09K shaft", "standin pot");
-box([14.5, BD - 50.5, PT], [39, BD - 26, 13], "new", "PLCC socket and chip envelope", "standin UART");
+if (VARIANT === "pico-2") box([77, BD - 123.5, PT], [102, BD - 98.5, 13], "new", "PLCC socket and chip envelope", "standin UART");
+else box([14.5, BD - 50.5, PT], [39, BD - 26, VARIANT ? 9 : 13], "new", "PLCC socket and chip envelope", "standin UART");
+if (VARIANT === "usb-serial") {   // Adafruit 5335 on 8.5 mm sockets and 2.5 mm header strips
+  const zb = PT + 8.5 + 2.54, ye = BD + 1.4;
+  box([20 - 8.89, ye - 27.94, zb], [20 + 8.89, ye, zb + 1.6], "new", "USB module board", "standin USB module");
+  box([20 - 4.47, ye + 0.89 - 7.35, zb + 1.6], [20 + 4.47, ye + 0.89, zb + 4.8], "join", "USB module connector", "standin USB module");
+  appearance.assign({ bodies: ["standin USB module"], color: "#1d3f8f" });
+}
 
 for (const [body, color] of [[BASE, "#77777b"], [REAR, "#77777b"], [SHELL, "#d6d5d1"], [PLATE, "#232325"], [FS, "#232325"], [RS, "#232325"],
   ["Button A", "#77777b"], ["Button B", "#77777b"], [KNOB, "#77777b"], ["standin UART", "#232325"], ["standin DIN jack", "#232325"]])

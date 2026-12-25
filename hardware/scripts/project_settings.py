@@ -7,8 +7,9 @@ Two deliberate relaxations, both cosmetic or covered elsewhere:
 - silk_edge_clearance ignored: the edge connectors overhang the board, so their outlines do too.
 """
 import json, os
-p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'nes-midi.kicad_pro')
-d = json.load(open(p)) if os.path.exists(p) else {'meta': {'filename': 'nes-midi.kicad_pro', 'version': 3}}
+import variants
+p = os.path.join(variants.OUT, variants.NAME + '.kicad_pro')
+d = json.load(open(p)) if os.path.exists(p) else {'meta': {'filename': variants.NAME + '.kicad_pro', 'version': 3}}
 ds = d.setdefault('board', {}).setdefault('design_settings', {})
 ds.setdefault('rules', {}).update(min_clearance=0.15, min_track_width=0.2, min_via_diameter=0.6, min_through_hole_diameter=0.3,
     min_copper_edge_clearance=0.3, min_hole_clearance=0.25, min_hole_to_hole=0.25, min_resolved_spokes=1)

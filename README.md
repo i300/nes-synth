@@ -59,6 +59,13 @@ enclosure/render.sh               # case pictures
 
 They expect macOS with KiCad 10 and SolidCraft in `/Applications`.
 
+## USB versions
+
+Two versions of the board can also be programmed over USB, one with a serial module and one with a Raspberry Pi Pico 2.
+[The comparison](docs/design.md#two-usb-versions-to-compare) explains the difference. Build them with `VARIANT=usb-serial` or
+`VARIANT=pico-2` in front of any script in `hardware/scripts` or `enclosure`. Their case files are `enclosure/nes-style-case-*.sc`, and
+only the rear panel (`stl/rear-panel-*.stl`) is printed differently.
+
 ## Case
 
 | Part | Colour on the NES | Notes |

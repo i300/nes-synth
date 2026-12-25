@@ -57,31 +57,46 @@ The UART interrupt drives the CPU IRQ. Mask the unused upper bits when reading `
 4. Hold button A while powering up. The firmware then plays only a 440 Hz tone, which tests the CPU, flash and
    audio before trying MIDI. Its other start-up signals are in [the firmware manual](../firmware/README.md).
 
-The flash must be programmed in an external programmer the first time. See the next section.
+The flash must be programmed in an external programmer the first time. The Pico version described next avoids that.
 
-## Loading the program over USB (proposal, not on the board yet)
+## Two USB versions to compare
 
-| Option | Blank chip | Updates | Added to the board |
-|---|---|---|---|
-| Socketed flash and a bench programmer (today) | yes | pull the chip each time | nothing |
-| Program receives updates as MIDI SysEx through a USB-MIDI cable | no | yes, if the old program still works | nothing, only firmware |
-| USB-serial module on the UART, with a bootloader | no | yes, if the bootloader is intact | module, input selection |
-| **Raspberry Pi Pico 2 in a socket (recommended)** | yes | yes | Pico, 1 transistor, 2 diodes, a few resistors. Replaces J1, R1 and R2 |
+`hardware/` holds the base board, with USB-C for power only. Two complete versions add programming over USB. Each has
+its own KiCad project and case file. Both are designed and checked, but **the software for either one is not written**.
 
-The Pico holds the CPU in reset, which makes the CPU let go of the bus, then writes the flash itself. It uses all 26
-of its pins, with no extra logic chips:
+![Both versions from the rear](images/usb-versions.png)
 
-- GP0-GP22: A0-A14 and D0-D7. These pins accept 5 V while the Pico is powered, which it always is here. They stay
-  inputs while the CPU runs. Its 3.3 V outputs are enough for the flash.
-- GP26-GP28 do not accept 5 V, so they only drive outward: M2 through a diode (to read back), flash write enable
-  through a diode, and reset through the transistor.
-- A pull-up on A15 selects the flash while the CPU is in reset.
+| | USB serial module | Pico 2 |
+|---|---|---|
+| Project | `hardware/usb-serial/` | `hardware/pico-2/` |
+| Module | [Adafruit 5335](https://www.adafruit.com/product/5335), CP2102N, USB-C | Raspberry Pi Pico 2 with headers, Micro-USB |
+| Blank flash chip | needs a separate programmer once | programmed over USB |
+| Who writes the flash | the NES CPU, with a loader in the flash | the Pico, while the CPU is held in reset |
+| A bad update | safe while the loader is intact; if not, the chip needs a programmer | can always be redone |
+| MIDI from a computer | needs a bridge program, because the computer sees a serial port | can appear as a normal USB MIDI device |
+| Other added parts | 1 diode, 1 resistor, 2 sockets | 3 transistors, 4 resistors, 2 sockets |
+| Parts removed | J1, R1, R2 | J1, R1, R2, JP2 |
+| Software to write | loader in the synth program, update script | Pico program, update script |
 
-Power would come in through the Pico's own USB connector, which is Micro-USB. The rear of the board has to be
-rearranged for the 51 x 21 mm module, and the case needs a new opening. The Pico needs a small program of its own, and
-the computer a script to send the file. Without the Pico, a flash chip programmed elsewhere still works, but the
-board then needs 5 V on the Pico's VBUS pin.
+In both, the module brings power in through its own connector, sits in sockets, and shares the MIDI input line. So use
+USB or the MIDI port for notes, not both at once. The printed parts are the same except for the rear panel.
 
+**Serial version.** The module's transmit pin pulls the MIDI line low through D5, and R6 becomes 2.2k to suit. The UART's
+unused transmit pin answers through R32. An 8 MHz UART clock gives 38400 baud within 0.2 %. JP2 must be fitted. The CPU cannot
+read the flash while writing it, so the loader has to run from RAM. The module's
+[guide](https://learn.adafruit.com/adafruit-cp2102n-cp2104-friend-usb-to-serial-converter) says its 5 V pins supply about 100 mA
+peak. The board will probably need more. The maker's board file shows the 5 V pin wired straight to the USB connector with
+0.2 mm tracks, which should carry it, but **measure the current before relying on it**.
+
+**Pico version.** All 26 Pico pins are used, with no extra logic chips:
+
+- GP0-GP14 are A0-A14 and GP15-GP22 are D0-D7. These pins accept 5 V while the Pico is powered, which it always is here.
+  They must stay inputs while the CPU runs. The 3.3 V outputs are enough for the flash.
+- GP26-GP28 do not accept 5 V. Each switches a transistor: Q1 pulls the MIDI line low, Q2 flash write enable, Q3 reset.
+  The Pico program must therefore invert these three signals.
+- R32 pulls A15 high, which selects the flash while the CPU is in reset.
+- The Pico cannot read the flash back. The synth program should check itself at start-up instead.
+- The UART moved to the front, to make room.
 
 ## Not confirmed yet
 

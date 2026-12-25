@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compare KiCad's exported netlist (kicadxml) with circuit.json, pin by pin."""
+"""Compare KiCad's exported netlist (kicadxml) with the intended circuit, pin by pin."""
 import json, sys, xml.etree.ElementTree as ET, os
-want = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'circuit.json')))
+want = json.load(open(sys.argv[2]))
 got = {}
 for net in ET.parse(sys.argv[1]).getroot().find('nets'):
     for n in net: got[(n.get('ref'), n.get('pin'))] = net.get('name').replace('{slash}', '/')

@@ -1,6 +1,7 @@
 """Judge the measurements build.sh collected: collisions, gaps, wall thickness."""
-import json
-L = lambda f: json.load(open('build/%s.json' % f)); bad = []
+import json, os
+B = os.environ.get('B', 'build')
+L = lambda f: json.load(open('%s/%s.json' % (B, f))); bad = []
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what); ok or bad.append(what)
 i, c, t, m = L('interference'), L('clearance'), L('thickness'), L('measure')
