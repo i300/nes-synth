@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
 KI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
-mkdir -p build stl
+mkdir -p build/stl stl
 if [ ../hardware/nes-midi.kicad_pcb -nt pcb-reference.step ]; then
   "$KI" pcb export step --force --subst-models --drill-origin -o pcb-reference.step ../hardware/nes-midi.kicad_pcb >/dev/null
 fi
@@ -19,12 +19,13 @@ q nes-midi-enclosure.sc inspect.interference "{\"bodies\":$PARTS,\"against\":\"*
 q build/case.sc inspect.clearance "{\"bodies\":$PARTS,\"clearance\":1}" > build/clearance.json &
 q build/case.sc inspect.thickness '{"min":0.9,"places":8,"edge_margin":0.3}' > build/thickness.json &
 "$SC" eval build/case.sc --json-out build/measure.json &
-(cd stl && for p in "Base" "Lid" "Front panel" "Rear panel"; do
+(cd build/stl && for p in "Base" "Lid" "Front panel" "Rear panel"; do
   f=$(echo "$p" | tr 'A-Z ' 'a-z-').stl
-  q ../build/case.sc file.export_stl "{\"path\":\"$PWD/$f\",\"bodies\":[\"$p\"],\"quality\":\"fine\"}" >/dev/null
+  q ../case.sc file.export_stl "{\"path\":\"$PWD/$f\",\"bodies\":[\"$p\"],\"quality\":\"fine\"}" >/dev/null
 done) &
 q build/case.sc file.export_step "{\"path\":\"$PWD/nes-midi-enclosure.step\",\"bodies\":$PARTS}" >/dev/null &
 wait
+python3 orient_stl.py
 python3 - <<'PY'
 import json
 L=lambda f: json.load(open(f'build/{f}.json'))

@@ -63,4 +63,6 @@ four 10 mm rubber feet, and a knob for a 6 mm shaft.
 3. Hold the rear panel against the back edge and lower board and panels together into the base.
 4. Put on the lid and fasten it from below. The same screws hold the base, board and lid.
 
-Print the base floor down, the lid upside down, and the panels flat with the lettering up.
+The STL files are already turned the way they should sit on the bed: base floor down, lid upside down,
+panels flat with the lettering up. No supports are needed. Print one panel first and try it in the base,
+because the grooves leave only 0.15 mm of play on each side.
