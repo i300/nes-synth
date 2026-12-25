@@ -66,9 +66,21 @@ nonstop traffic and the self-tests. `test/demo.py` turns a tune, or any `.mid` f
 | 6502 core | [floooh/chips](https://github.com/floooh/chips), one step per clock, including the extra bus reads |
 | Sound channels | Blargg's Nes_Apu from [game-music-emu](https://github.com/libgme/game-music-emu) |
 | UART | `test/uart16550.h`, written here, simplified |
-| Decoder, lights, buttons, switch | `test/board.cpp`, from the memory map in `docs/design.md` |
+| Decoder, lights, buttons, switch | `test/board.h`, from the memory map in `docs/design.md` |
 
 The test script downloads the two emulators at fixed versions; they are not part of this repository.
+
+## Playing it in a browser
+
+Open `web/nes-midi.html`: a piano, controls and scopes for each sound channel, drum pads, buttons A, B and Reset, a
+demo and a MIDI file player. It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
+A real MIDI keyboard also works where the browser supports Web MIDI (Chrome and Edge do).
+
+After changing the program, run `make test` and then `web/build.sh`, which rebuilds the page and compares its sound with
+the native emulator. It needs [uv](https://docs.astral.sh/uv/), which fetches the zig compiler. Edit `web/page.html` and
+`web/machine.js`, not `web/nes-midi.html`.
+
+## Limits of the emulation
 
 What this cannot show: bus timing (the UART hold time in `docs/design.md`), whether the crystal starts, the analog
 mix and level, and any difference between the UART model and the real chip.

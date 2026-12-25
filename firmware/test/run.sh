@@ -12,7 +12,7 @@ fetch() { # name url commit
 fetch chips https://github.com/floooh/chips           7ef8776f637a6424ac615da64de6b968b06de791
 fetch gme   https://github.com/libgme/game-music-emu  579fc3b64ae20fe3c1adbd4561c44c9f222136b9
 G=$X/gme/gme
-if [ ! -x $B/board ] || [ test/board.cpp -nt $B/board ] || [ test/uart16550.h -nt $B/board ]; then
+if [ ! -x $B/board ] || [ test/board.cpp -nt $B/board ] || [ test/board.h -nt $B/board ] || [ test/uart16550.h -nt $B/board ]; then
     c++ -std=c++17 -O2 -w -I "$X/chips" -I "$G" -o $B/board \
         test/board.cpp "$G/Nes_Apu.cpp" "$G/Nes_Oscs.cpp" "$G/Blip_Buffer.cpp"
 fi
