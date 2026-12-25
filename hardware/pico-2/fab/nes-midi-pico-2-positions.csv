@@ -86,7 +86,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "U11","H11L1M","DIP-6_W7.62mm_Socket",181.356000,-165.100000,90.000000,top
 "U12","TLV4112IP","DIP-8_W7.62mm_Socket",182.880000,-147.066000,90.000000,top
 "U13","MCP130-450DI/TO","TO-92_Inline",92.455999,-112.268000,0.000000,top
-"U14","Raspberry Pi Pico 2 with headers","RaspberryPi_Pico_Socket",62.910000,-52.199999,0.000000,top
+"U14","Waveshare RP2350-Plus-M (USB-C, Pico 2 pinout)","RaspberryPi_Pico_Socket",62.910000,-52.199999,0.000000,top
 "X1","ALT CLOCK 20.000 MHz 5V (option)","Oscillator_DIP-8",145.542000,-139.700000,0.000000,top
 "X2","8.000 MHz 5V","Oscillator_DIP-8",109.982000,-162.052000,0.000000,top
 "Y1","21.47727 MHz (salvaged)","Crystal_HC49-U_Vertical",135.890000,-141.224000,90.000000,top

@@ -10997,7 +10997,7 @@
 	)
 	(symbol (lib_id "nes-midi:Pico_2_Programmer") (at 648.97 91.44 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "57eb6d80-88d2-5c19-8c73-8b45b56fdab9")
 		(property "Reference" "U14" (at 651.51 55.82 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "Raspberry Pi Pico 2 with headers" (at 651.51 57.82 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "Waveshare RP2350-Plus-M (USB-C, Pico 2 pinout)" (at 651.51 57.82 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Footprint" "nes-midi:RaspberryPi_Pico_Socket" (at 648.97 91.44 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "1" (uuid "45526f3c-84a2-54ff-906f-00d67400cb58"))
 		(pin "2" (uuid "1e9c062b-e675-537a-b206-120ca9163575"))

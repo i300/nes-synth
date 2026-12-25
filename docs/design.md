@@ -59,7 +59,27 @@ The UART interrupt drives the CPU IRQ. Mask the unused upper bits when reading `
 
 The flash must be programmed in an external programmer the first time. The Pico version described next avoids that.
 
-## Two USB versions to compare
+## How notes reach the CPU
+
+```
+MIDI IN jack -> optocoupler ----------.
+                                       >- MIDI_RX line -> UART ($2000) -> CPU interrupt -> sound channels
+USB-C -> Pico 2 board -> transistor --'
+```
+
+- The CPU has no USB or MIDI hardware. It only sees the UART, a chip that turns the serial MIDI line into bytes.
+- MIDI is serial data at 31250 bits per second. A byte takes 0.32 ms, and a note message (3 bytes) about 1 ms.
+- The UART raises the CPU's interrupt. The program copies the bytes into a 256-byte queue in RAM, and the main
+  loop turns them into writes to the sound registers at `$4000-$4015`.
+- For USB MIDI, the Pico is the USB device. It would unpack each USB message and send the same serial bytes through Q1.
+  The synth program cannot tell the two sources apart, so it needs no change.
+- Both sources can only pull the line low, so neither damages the other. Bytes sent at the same moment would garble.
+- To update the program, the Pico holds the CPU in reset. The CPU then lets go of the address and data lines, and the
+  Pico drives them to erase and write the flash. When it releases reset, the CPU starts the new program.
+
+## Two USB versions
+
+**The Pico 2 version was chosen.** The serial version stays for reference.
 
 `hardware/` holds the base board, with USB-C for power only. Two complete versions add programming over USB. Each has
 its own KiCad project and case file. Both are designed and checked, but **the software for either one is not written**.
@@ -69,7 +89,7 @@ its own KiCad project and case file. Both are designed and checked, but **the so
 | | USB serial module | Pico 2 |
 |---|---|---|
 | Project | `hardware/usb-serial/` | `hardware/pico-2/` |
-| Module | [Adafruit 5335](https://www.adafruit.com/product/5335), CP2102N, USB-C | Raspberry Pi Pico 2 with headers, Micro-USB |
+| Module | [Adafruit 5335](https://www.adafruit.com/product/5335), CP2102N, USB-C | [Waveshare RP2350-Plus-M](https://www.waveshare.com/rp2350-plus.htm), a Pico 2 compatible board with USB-C |
 | Blank flash chip | needs a separate programmer once | programmed over USB |
 | Who writes the flash | the NES CPU, with a loader in the flash | the Pico, while the CPU is held in reset |
 | A bad update | safe while the loader is intact; if not, the chip needs a programmer | can always be redone |
@@ -87,6 +107,12 @@ read the flash while writing it, so the loader has to run from RAM. The module's
 [guide](https://learn.adafruit.com/adafruit-cp2102n-cp2104-friend-usb-to-serial-converter) says its 5 V pins supply about 100 mA
 peak. The board will probably need more. The maker's board file shows the 5 V pin wired straight to the USB connector with
 0.2 mm tracks, which should carry it, but **measure the current before relying on it**.
+
+**USB-C on the Pico version.** Raspberry Pi's own Pico 2 has Micro-USB. The Waveshare RP2350-Plus has the same size, chip and
+pin order, with USB-C. Its [schematic](https://files.waveshare.com/wiki/RP2350-Plus/RP2350_Plus.pdf) shows 5.1k resistors on both CC
+pins, so USB-C chargers and computers will power it, and pin 40 wired to the USB 5 V. A plain Pico 2 also fits the same
+sockets. The ready-made panel cable, [Adafruit 4056](https://www.adafruit.com/product/4056), was rejected: it lacks those resistors, and
+Adafruit warns about Apple chargers and laptops. The 3D view shows the Raspberry Pi board, which has the same outline.
 
 **Pico version.** All 26 Pico pins are used, with no extra logic chips:
 

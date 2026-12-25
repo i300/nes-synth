@@ -45,7 +45,7 @@
 "U11","H11L1M","Package_DIP:DIP-6_W7.62mm_Socket","1",""
 "U12","TLV4112IP","Package_DIP:DIP-8_W7.62mm_Socket","1",""
 "U13","MCP130-450DI/TO","Package_TO_SOT_THT:TO-92_Inline","1",""
-"U14","Raspberry Pi Pico 2 with headers","nes-midi:RaspberryPi_Pico_Socket","1",""
+"U14","Waveshare RP2350-Plus-M (USB-C, Pico 2 pinout)","nes-midi:RaspberryPi_Pico_Socket","1",""
 "X1","ALT CLOCK 20.000 MHz 5V (option)","Oscillator:Oscillator_DIP-8","1",""
 "X2","8.000 MHz 5V","Oscillator:Oscillator_DIP-8","1",""
 "Y1","21.47727 MHz (salvaged)","Crystal:Crystal_HC49-U_Vertical","1",""

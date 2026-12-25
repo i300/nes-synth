@@ -81,8 +81,13 @@ for (const t of [BASE, PLATE]) {
 
 // ---- Rear panel: dark gray, drops in from above
 prismY(lower(T + 0.2, FLOOR + SLOP, SEAM - SLOP), RY, RY + PAN, "new", "Rear panel body", REAR);
-const USB = { "": [20, 3.25, 11], "pico-2": [21, 15.1, 7], "usb-serial": [20, 15.85, 7.8] }[VARIANT];   // port centre x, z and label height
-box([USB[0] - 6.3, RY - 1, USB[1] - (VARIANT ? 4 : 3.5)], [USB[0] + 6.3, RY + PAN + 1, USB[1] + (VARIANT ? 4 : 3.5)], "cut", "USB plug opening", REAR);
+const USB = { "": [20, 3.25, 11], "pico-2": [21, 15.2, 7], "usb-serial": [20, 15.85, 7.8] }[VARIANT];   // port centre x, z and label height
+if (VARIANT === "pico-2") {   // USB-C on the RP2350-Plus: rounded opening for a plug body of up to 12.35 x 6.5 mm
+  const w = 6.6, h = 4, r = 1.5, [x, z] = USB, n = "USB plug opening";
+  box([x - w, RY - 1, z - h + r], [x + w, RY + PAN + 1, z + h - r], "cut", n, REAR);
+  box([x - w + r, RY - 1, z - h], [x + w - r, RY + PAN + 1, z + h], "cut", n, REAR);
+  for (const i of [-1, 1]) for (const j of [-1, 1]) cyl([x + i * (w - r), RY - 1, z + j * (h - r)], 2 * r, PAN + 2, "Y", "cut", n, REAR);
+} else box([USB[0] - 6.3, RY - 1, USB[1] - (VARIANT ? 4 : 3.5)], [USB[0] + 6.3, RY + PAN + 1, USB[1] + (VARIANT ? 4 : 3.5)], "cut", "USB plug opening", REAR);
 box([72.14 - 6.3, RY - 1, 5.5], [72.14 + 6.3, RY + PAN + 1, 13], "cut", "MIDI channel switch opening", REAR);
 cyl([143, RY - 1, 4.09], 11, PAN + 2, "Y", "cut", "Audio plug opening", REAR);
 
@@ -169,6 +174,7 @@ cyl([POT[0], -0.4, POT[1]], 7.2, 1, "Y", "join", "RK09K collar", "standin pot");
 cyl([POT[0], -12.8, POT[1]], 6, 14, "Y", "join", "RK09K shaft", "standin pot");
 if (VARIANT === "pico-2") box([77, BD - 123.5, PT], [102, BD - 98.5, 13], "new", "PLCC socket and chip envelope", "standin UART");
 else box([14.5, BD - 50.5, PT], [39, BD - 26, VARIANT ? 9 : 13], "new", "PLCC socket and chip envelope", "standin UART");
+if (VARIANT === "pico-2") box([21.15 - 4.475, BD - 5.5, 13.64], [21.15 + 4.475, BD + 1.8, 16.84], "new", "USB-C connector of the RP2350-Plus", "standin USB-C");
 if (VARIANT === "usb-serial") {   // Adafruit 5335 on 8.5 mm sockets and 2.5 mm header strips
   const zb = PT + 8.5 + 2.54, ye = BD + 1.4;
   box([20 - 8.89, ye - 27.94, zb], [20 + 8.89, ye, zb + 1.6], "new", "USB module board", "standin USB module");

@@ -42,7 +42,7 @@ def circuit(C, add, R, BLOCKS, NOTES):
         nets.update({GP[15 + i]: 'D%d' % i for i in range(8)})
         nets.update({GP[26]: 'P_MIDI', GP[27]: 'P_WE', GP[28]: 'P_RST', 40: 'VBUS', 30: None, 37: None, 36: None, 35: None, 39: None})
         nets.update({p: 'GND' for p in (3, 8, 13, 18, 23, 28, 33, 38)})
-        add('U14', 'nes-midi', 'Pico_2_Programmer', 'Raspberry Pi Pico 2 with headers', 'nes-midi:RaspberryPi_Pico_Socket', nets, [(1, 648.97, 91.44, 0)])
+        add('U14', 'nes-midi', 'Pico_2_Programmer', 'Waveshare RP2350-Plus-M (USB-C, Pico 2 pinout)', 'nes-midi:RaspberryPi_Pico_Socket', nets, [(1, 648.97, 91.44, 0)])
         # GP26-GP28 do not accept 5 V, so each only switches a transistor that pulls its line low
         for i, (q, r, gp, net) in enumerate((('Q1', 'R33', 'P_MIDI', 'MIDI_RX'), ('Q2', 'R34', 'P_WE', 'nFWE'), ('Q3', 'R35', 'P_RST', 'nRST'))):
             x = 609.6 + i * 36.83
