@@ -306,12 +306,7 @@ def main():
     open(HW + '/sym-lib-table', 'w').write('(sym_lib_table\n  (version 7)\n  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/lib/nes-midi.kicad_sym")(options "")(descr "Project symbols"))\n)\n')
     open(HW + '/fp-lib-table', 'w').write('(fp_lib_table\n  (version 7)\n  (lib (name "nes-midi")(type "KiCad")(uri "${KIPRJMOD}/lib/nes-midi.pretty")(options "")(descr "Project footprints"))\n)\n')
     json.dump({r: {'fp': c['fp'], 'value': c['value'], 'nets': c['nets']} for r, c in C.items()}, open(HW + '/scripts/circuit.json', 'w'), indent=1)
-    pro = HW + '/nes-midi.kicad_pro'
-    if not os.path.exists(pro):
-        json.dump({'meta': {'filename': 'nes-midi.kicad_pro', 'version': 3}, 'board': {'design_settings': {'rules': {'min_clearance': 0.15, 'min_track_width': 0.2, 'min_via_diameter': 0.6, 'min_through_hole_diameter': 0.3, 'min_copper_edge_clearance': 0.3, 'min_resolved_spokes': 1}, 'rule_severities': {'silk_edge_clearance': 'ignore'}}},
-          'net_settings': {'meta': {'version': 4}, 'classes': [{'name': 'Default', 'clearance': 0.2, 'track_width': 0.25, 'via_diameter': 0.7, 'via_drill': 0.35, 'priority': 2147483647},
-             {'name': 'Power', 'clearance': 0.2, 'track_width': 0.8, 'via_diameter': 0.9, 'via_drill': 0.45, 'priority': 0}],
-           'netclass_patterns': [{'netclass': 'Power', 'pattern': n} for n in ('VBUS', '+5V', '+5VA')]}}, open(pro, 'w'), indent=2)
+    import subprocess, sys; subprocess.check_call([sys.executable, HERE + '/project_settings.py'])
     # MIDI jack footprint, CUI SDS-J datasheet p.3 (top view, panel side towards +y here)
     f = ['(footprint "CUI_SDS-50J" (version 20241229) (generator "nes-midi") (layer "F.Cu")\n  (descr "5-pin DIN 180deg right-angle jack, CUI/Same Sky SDS-50J, from datasheet 10/08/2019 p.3") (attr through_hole)',
       '  (property "Reference" "REF**" (at 0 -14.5 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))','  (property "Value" "CUI_SDS-50J" (at 0 4.5 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))']
