@@ -13,11 +13,14 @@ const G = -8.6, KNEE = 16.4, SEAM = 24.4, TOP = 55.4;     // table, end of the l
 const TAPER = 9.6, DRAFT = 1.6;                           // inward lean of the lower and upper side walls
 const T = 2.4, FT = 3.0, FLOOR = G + 2.4;                 // side wall, front wall, floor top
 const YF = -5.7, YI = YF + FT;                            // front wall outside and inside
-const PAN = 2.0, SLOP = 0.15, RY = BD + 2.5, LIP = 1.6;   // rear panel, its clearance, its inner face, outer lip
-const YB = RY + PAN + SLOP + LIP;                         // back of the case
+// The chosen board (pico-2) has a rear panel level with the back of the case, and every rear connector ends at its face.
+const FLUSH = VARIANT === "pico-2";
+const PAN = FLUSH ? 1.5 : 2.0, SLOP = 0.15, RY = BD + (FLUSH ? 0.35 : 2.5), LIP = 1.6;   // rear panel, its clearance, its inner face, outer lip
+const YB = RY + PAN + (FLUSH ? 0 : SLOP + LIP);           // back of the case
 const HOLES = [[4.5, 4.5], [BW - 4.5, 4.5], [4.5, BD - 4.5], [BW - 4.5, BD - 4.5]];
 const STRIPE = [117, 150], INSET = 1.4, FI = 2.0;         // black band, depth of its recess on top and in front
 const BLOCK = 22.3;                                       // rear end of the black block and of the door, on top
+const LINE_Z = PT + 8.29;                                 // axis of the 1/4 inch jack
 const PORT = [133.5, PT + 10], BTN = [23.5, 43.5], BZ = 6.2, POT = [66, 8.1], LEDZ = 3.6, POWER = 11.5;
 
 const BASE = "Base", SHELL = "Top shell", REAR = "Rear panel", PLATE = "Port plate", FS = "Front stripe", RS = "Rear stripe", KNOB = "Volume knob";
@@ -52,10 +55,17 @@ const upper = (d, zb, zt) => {
 prismY(lower(0, G, SEAM), YF, YB, "new", "Base body", BASE);
 prismY(lower(T, FLOOR, SEAM + 1), YI, RY - SLOP - LIP, "cut", "Base cavity", BASE);
 prismY(lower(T + 2, FLOOR + 1.5, SEAM + 1), RY - SLOP - LIP - 1, RY, "cut", "Rear panel inner rib", BASE);
-prismY(lower(T, FLOOR, SEAM + 1), RY - SLOP, RY + PAN + SLOP, "cut", "Rear panel slot", BASE);
-prismY(lower(T + 2, FLOOR + 1.5, SEAM + 1), RY + PAN, YB + 1, "cut", "Rear opening", BASE);
+const TABS = [[28, 48], [112, 132]];                       // two feet under the flush rear panel, x range
+if (FLUSH) {
+  prismY(lower(T, FLOOR, SEAM + 1), RY - 0.1, YB + 1, "cut", "Rear panel seat", BASE);
+  TABS.forEach(([a, b], i) => prismX([[RY + 0.55, FLOOR + 0.01], [RY - 0.9, FLOOR - 1.44], [RY - 2.6, FLOOR - 1.44], [RY - 2.6, FLOOR + 2], [RY + 0.55, FLOOR + 2]],
+    a - 0.3, b + 0.3, "cut", `Rear panel foot pocket ${i + 1}`, BASE));
+} else {
+  prismY(lower(T, FLOOR, SEAM + 1), RY - SLOP, RY + PAN + SLOP, "cut", "Rear panel slot", BASE);
+  prismY(lower(T + 2, FLOOR + 1.5, SEAM + 1), RY + PAN, YB + 1, "cut", "Rear opening", BASE);
+}
 HOLES.forEach(([x, y], i) => {
-  cyl([x, y, FLOOR - 0.5], 10, 3.0, "Z", "join", `Standoff foot ${i + 1}`, BASE);
+  cyl([x, y, FLOOR - 0.5], FLUSH ? 9 : 10, 3.0, "Z", "join", `Standoff foot ${i + 1}`, BASE);
   cyl([x, y, FLOOR - 0.5], 7, 0.5 - FLOOR, "Z", "join", `Standoff ${i + 1}`, BASE);
   cyl([x, y, G], 3.4, -G, "Z", "cut", `Screw clearance ${i + 1}`, BASE);
   cyl([x, y, G], 6.5, 3.0, "Z", "cut", `Screw head ${i + 1}`, BASE);
@@ -81,15 +91,24 @@ for (const t of [BASE, PLATE]) {
 
 // ---- Rear panel: dark gray, drops in from above
 prismY(lower(T + 0.2, FLOOR + SLOP, SEAM - SLOP), RY, RY + PAN, "new", "Rear panel body", REAR);
-const USB = { "": [20, 3.25, 11], "pico-2": [21, 15.2, 7], "usb-serial": [20, 15.85, 7.8] }[VARIANT];   // port centre x, z and label height
-if (VARIANT === "pico-2") {   // USB-C on the RP2350-Plus: rounded opening for a plug body of up to 12.35 x 6.5 mm
-  const w = 6.6, h = 4, r = 1.5, [x, z] = USB, n = "USB plug opening";
-  box([x - w, RY - 1, z - h + r], [x + w, RY + PAN + 1, z + h - r], "cut", n, REAR);
-  box([x - w + r, RY - 1, z - h], [x + w - r, RY + PAN + 1, z + h], "cut", n, REAR);
+const USB = { "": [20, 3.25, 11], "pico-2": [21.15, 15.24, 10], "usb-serial": [20, 15.85, 7.8] }[VARIANT];   // port centre x, z and label height
+if (FLUSH) {   // close-fitting openings: the connector, not a hole, is what shows
+  const [x, z] = USB, w = 5.0, h = 2.3, r = 1.7, n = "USB-C opening";
+  box([x - w, RY - 1, z - h + r], [x + w, YB + 1, z + h - r], "cut", n, REAR);
+  box([x - w + r, RY - 1, z - h], [x + w - r, YB + 1, z + h], "cut", n, REAR);
   for (const i of [-1, 1]) for (const j of [-1, 1]) cyl([x + i * (w - r), RY - 1, z + j * (h - r)], 2 * r, PAN + 2, "Y", "cut", n, REAR);
-} else box([USB[0] - 6.3, RY - 1, USB[1] - (VARIANT ? 4 : 3.5)], [USB[0] + 6.3, RY + PAN + 1, USB[1] + (VARIANT ? 4 : 3.5)], "cut", "USB plug opening", REAR);
-box([72.14 - 6.3, RY - 1, 5.5], [72.14 + 6.3, RY + PAN + 1, 13], "cut", "MIDI channel switch opening", REAR);
-cyl([143, RY - 1, 4.09], 11, PAN + 2, "Y", "cut", "Audio plug opening", REAR);
+  box([66.7, RY - 1, 3.2], [77.7, YB + 1, 11.4], "cut", "MIDI channel switch opening", REAR);
+  cyl([106.68, RY - 1, LINE_Z], 11.6, PAN + 2, "Y", "cut", "Line out opening", REAR);
+  cyl([143, RY - 1, 4.09], 6.6, PAN + 2, "Y", "cut", "Headphone opening", REAR);
+  // a hook along the top catches the shell, two feet sit in the floor: no screws, nothing visible
+  prismX([[RY + 0.5, SEAM - 4.3], [RY - 0.95, SEAM - 4.3], [RY - 3.1, SEAM - 2.15], [RY - 4.3, SEAM - 2.15], [RY - 4.3, SEAM - 3.2], [RY, SEAM - 7.5], [RY + 0.5, SEAM - 7.5]], 34, 148, "join", "Rear panel hook", REAR);
+  TABS.forEach(([a, b], i) => prismX([[RY + 0.2, FLOOR + SLOP], [RY - 1.05, FLOOR + SLOP - 1.25], [RY - 2.2, FLOOR + SLOP - 1.25], [RY - 2.2, FLOOR + 1.6], [RY + 0.2, FLOOR + 1.6]],
+    a, b, "join", `Rear panel foot ${i + 1}`, REAR));
+} else {
+  box([USB[0] - 6.3, RY - 1, USB[1] - (VARIANT ? 4 : 3.5)], [USB[0] + 6.3, RY + PAN + 1, USB[1] + (VARIANT ? 4 : 3.5)], "cut", "USB plug opening", REAR);
+  box([72.14 - 6.3, RY - 1, 5.5], [72.14 + 6.3, RY + PAN + 1, 13], "cut", "MIDI channel switch opening", REAR);
+  cyl([143, RY - 1, 4.09], 11, PAN + 2, "Y", "cut", "Audio plug opening", REAR);
+}
 
 // ---- Top shell: light gray
 prismY(upper(0, SEAM, TOP), YF, YB, "new", "Shell body", SHELL);
@@ -101,7 +120,8 @@ const tongue = (w, s) => [[w + s * 0.3, SEAM - 3], [w + s * 1.7, SEAM - 3], [w +
 prismX(tongue(YI, 1), 10, 110, "join", "Front tongue", SHELL);
 prismY(tongue(XL + T, 1), 14, 122, "join", "Left tongue", SHELL);
 prismY(tongue(XR - T, -1), 14, 122, "join", "Right tongue", SHELL);
-prismX([[RY - 2, SEAM - 3], [RY - 0.3, SEAM - 3], [RY - 0.3, SEAM], [YB - 1, SEAM], [YB - 1, SEAM + 4 + YB - 1 - RY + 2], [RY - 2, SEAM + 4]], 20, 140, "join", "Rear tongue", SHELL);
+if (FLUSH) prismX([[RY - 0.3, SEAM - 4], [RY - 0.9, SEAM - 4], [RY - 2.9, SEAM - 2], [RY - 2.9, SEAM + 4], [YB - 1, SEAM + 5.9], [YB - 1, SEAM], [RY - 0.3, SEAM]], 35, 147, "join", "Rear tongue", SHELL);
+else prismX([[RY - 2, SEAM - 3], [RY - 0.3, SEAM - 3], [RY - 0.3, SEAM], [YB - 1, SEAM], [YB - 1, SEAM + 4 + YB - 1 - RY + 2], [RY - 2, SEAM + 4]], 20, 140, "join", "Rear tongue", SHELL);
 HOLES.forEach(([x, y], i) => {
   const left = x < 80, front = y < 60, zt = TOP - 2;
   box(left ? [XL + 2, y - 1, SEAM + 2] : [x, y - 1, SEAM + 2], left ? [x, y + 1, zt] : [XR - 2, y + 1, zt], "join", `Post web ${i + 1}a`, SHELL);
@@ -165,7 +185,9 @@ letters("port text", PLATE, YF, false, 0.6, [["MIDI", PORT[0] - 11.4, -2.6, 2.2]
 letters("port title", FS, YF, false, 0.6, [["MIDI IN", PORT[0], 28.5, 3]]);
 letters("button A text", "Button A", YF - 3.5, false, 0.6, [["MODE", BTN[0], BZ, 2.6]]);
 letters("button B text", "Button B", YF - 3.5, false, 0.6, [["SOUND", BTN[1], BZ, 2.6]]);
-letters("rear text", REAR, RY + PAN, true, 0.5, [[VARIANT ? "USB" : "USB 5V", USB[0], USB[2], 2.8], ["MIDI CHANNEL", 72.14, 17.5, 2.8], ["AUDIO", 143, 14, 2.8]]);
+letters("rear text", REAR, RY + PAN, true, 0.5, FLUSH
+  ? [["USB", USB[0], 9.6, 2.8], ["MIDI CHANNEL", 72.2, -1.9, 2.8], ["LINE OUT", 106.68, -1.9, 2.8], ["PHONES", 143, -1.9, 2.8]]
+  : [[VARIANT ? "USB" : "USB 5V", USB[0], USB[2], 2.8], ["MIDI CHANNEL", 72.14, 17.5, 2.8], ["AUDIO", 143, 14, 2.8]]);
 
 // ---- Stand-ins for the parts KiCad has no 3D model for (datasheet envelopes; not printed)
 box([PORT[0] - 10, -0.5, PT], [PORT[0] + 10, 15.3, 22.7], "new", "SDS-50J envelope", "standin DIN jack");
@@ -174,7 +196,13 @@ cyl([POT[0], -0.4, POT[1]], 7.2, 1, "Y", "join", "RK09K collar", "standin pot");
 cyl([POT[0], -12.8, POT[1]], 6, 14, "Y", "join", "RK09K shaft", "standin pot");
 if (VARIANT === "pico-2") box([77, BD - 123.5, PT], [102, BD - 98.5, 13], "new", "PLCC socket and chip envelope", "standin UART");
 else box([14.5, BD - 50.5, PT], [39, BD - 26, VARIANT ? 9 : 13], "new", "PLCC socket and chip envelope", "standin UART");
-if (VARIANT === "pico-2") box([21.15 - 4.475, BD - 5.5, 13.64], [21.15 + 4.475, BD + 1.8, 16.84], "new", "USB-C connector of the RP2350-Plus", "standin USB-C");
+if (VARIANT === "pico-2") box([21.15 - 4.475, BD - 5.5, 13.64], [21.15 + 4.475, BD + 1.85, 16.84], "new", "USB-C connector of the RP2350-Plus", "standin USB-C");
+if (FLUSH) {   // Neutrik NMJ6HFD2, from its drawing
+  box([106.68 - 9.1, BD - 28, PT], [106.68 + 9.1, BD - 7, PT + 15.84], "new", "1/4 inch jack body", "standin line out");
+  cyl([106.68, BD - 7, LINE_Z], 11, 8.85, "Y", "join", "1/4 inch jack nose", "standin line out");
+  cyl([106.68, BD - 5, LINE_Z], 6.5, 8, "Y", "cut", "1/4 inch jack bore", "standin line out");
+  appearance.assign({ bodies: ["standin line out"], color: "#232325" });
+}
 if (VARIANT === "usb-serial") {   // Adafruit 5335 on 8.5 mm sockets and 2.5 mm header strips
   const zb = PT + 8.5 + 2.54, ye = BD + 1.4;
   box([20 - 8.89, ye - 27.94, zb], [20 + 8.89, ye, zb + 1.6], "new", "USB module board", "standin USB module");

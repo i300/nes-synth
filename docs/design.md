@@ -5,7 +5,7 @@
 ```
 MIDI IN -> H11L1 optocoupler -> TL16C550 UART --.
                                                  | CPU bus
-SST39SF010A flash, 2 x 2K SRAM ------------- RP2A03 -> mixer -> volume -> TLV4112 -> 3.5 mm jack
+SST39SF010A flash, 2 x 2K SRAM ------------- RP2A03 -> mixer -> volume -> TLV4112 -> 3.5 mm and 1/4 inch jacks
 ```
 
 The CPU has its sound channels on the same die, and only its own program can write to them. So the
@@ -22,6 +22,12 @@ Each has a 100 ohm load, then 2k and 1.2k resistors mix them. The volume knob fe
 of 10. The output is mono on both sides of the jack and drives headphones or a line input. R28, R29 and
 C18 raise its half-supply bias over about half a second, to keep the power-on thump small. R30 and R31 limit the
 current when a plug shorts the output on its way in.
+
+**Line out (Pico 2 board).** A 1/4 inch jack carries the left headphone signal through R36 (100 ohm). Its ring goes to
+ground through an equal resistor, R37. Mono (TS) and balanced (TRS) cables both work, and a balanced input cancels hum
+picked up by the cable. It is one mono signal, and the volume knob sets its level. The 5 V amplifier can give at most
+about 1.7 V RMS, against 1.23 V for the +4 dBu professional level. The real level is not measured yet. Use a line input, not a
+microphone input with phantom power.
 
 **Reset.** An MCP130 holds the CPU in reset until 5 V is up. The CPU's pins float during reset, so R14 to R19
 hold them at safe levels.
@@ -99,7 +105,7 @@ its own KiCad project and case file. Both are designed and checked, but **the so
 | Software to write | loader in the synth program, update script | Pico program, update script |
 
 In both, the module brings power in through its own connector, sits in sockets, and shares the MIDI input line. So use
-USB or the MIDI port for notes, not both at once. The printed parts are the same except for the rear panel.
+USB or the MIDI port for notes, not both at once. The serial version prints the same parts as the base except for the rear panel. The Pico version has its own set in `enclosure/stl/pico-2/`.
 
 **Serial version.** The module's transmit pin pulls the MIDI line low through D5, and R6 becomes 2.2k to suit. The UART's
 unused transmit pin answers through R32. An 8 MHz UART clock gives 38400 baud within 0.2 %. JP2 must be fitted. The CPU cannot
@@ -123,6 +129,12 @@ Adafruit warns about Apple chargers and laptops. The 3D view shows the Raspberry
 - R32 pulls A15 high, which selects the flash while the CPU is in reset.
 - The Pico cannot read the flash back. The synth program should check itself at start-up instead.
 - The UART moved to the front, to make room.
+
+**Rear panel of the Pico version.** Every connector ends 1.85 mm past the board edge, level with the outside of the
+panel, and fills its own opening. The panel is level with the back of the case, which became 4 mm shorter. The 1/4 inch jack is a
+Neutrik NMJ6HFD2 ([drawing](https://www.neutrik.com/en/product/nmj6hfd2)), used without its nut. Two feet in the floor and a hook under the
+shell hold the panel, so no screws show. The USB-C position comes from Waveshare's size drawing, and its overhang was scaled
+from that picture: measure it on the real board before printing.
 
 ## Not confirmed yet
 
@@ -154,7 +166,7 @@ Adafruit warns about Apple chargers and laptops. The 3D view shows the Raspberry
 | Check | Result |
 |---|---|
 | Schematic electrical rules | 0 violations |
-| KiCad netlist against the intended circuit | 91 nets, 449 pins, 0 differences |
+| KiCad netlist against the intended circuit | Pico version: 97 nets, 493 pins, 0 differences (base: 91 and 449) |
 | Board design rules, unrouted nets, match with schematic | 0 / 0 / 0 |
 | Case against board, overlap | none |
 | Sliding the board into the base, 8 positions | clear |

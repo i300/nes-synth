@@ -1,19 +1,21 @@
 # NES CPU MIDI synth
 
 MIDI in, NES sound out. The RP2A03 pulled from an NES runs its own 6502 program, reads MIDI from a
-UART on its bus, plays the notes on its built-in sound hardware, and drives a 3.5 mm jack.
+UART on its bus, plays the notes on its built-in sound hardware, and drives a headphone jack and a 1/4 inch line out.
 
 The case follows the front-loading NES (NES-001) at 72 % size: two buttons and the volume where POWER and RESET
 were, and MIDI IN in the black band where the controllers plugged in.
 
 ![Case, front](docs/images/case-front.png)
 
+![Case, back](docs/images/case-back-panel.png)
+
 | | |
 |---|---|
 | Status | Design complete on paper, **not yet built or tested**. The [firmware](firmware/README.md) is written and passes its tests in emulation. |
-| Board | 160 x 136 mm, 4 layers, all through-hole, no surface-mount parts. KiCad 10: `hardware/nes-midi.kicad_pro` |
-| Case | 184 x 149 x 64 mm, 9 printed parts. SolidCraft: `enclosure/nes-style-case.sc` |
-| Power | 5 V from USB-C (power only, no data) |
+| Board | 160 x 136 mm, 4 layers, all through-hole, no surface-mount parts. KiCad 10: `hardware/pico-2/nes-midi-pico-2.kicad_pro` |
+| Case | 184 x 145 x 64 mm, 9 printed parts in `enclosure/stl/pico-2/`. SolidCraft: `enclosure/nes-style-case-pico-2.sc` |
+| Power | 5 V from USB-C, which will also carry MIDI and program updates |
 
 **Before ordering anything**, compare your chips with the table below and read
 [the open questions](docs/design.md#not-confirmed-yet).
@@ -30,7 +32,7 @@ were, and MIDI IN in the black band where the controllers plugged in.
 | Y1 | 21.47727 MHz crystal | CPU clock, sets the tuning |
 
 Not used: the PPU (RP2C02, it only makes video), the CIC lockout chip, and the 74LS373 (it only serves the PPU).
-Every salvaged chip sits in a socket; the crystal is soldered. New parts are in [the BOM](hardware/fab/nes-midi-bom.csv).
+Every salvaged chip sits in a socket; the crystal is soldered. New parts are in [the BOM](hardware/pico-2/fab/nes-midi-pico-2-bom.csv).
 
 ## What is where
 
@@ -65,14 +67,14 @@ The chosen board is `hardware/pico-2`: a Pico 2 compatible module with USB-C loa
 uses a USB serial module. **The USB software is not written yet.**
 [The comparison](docs/design.md#two-usb-versions) explains the difference. Build them with `VARIANT=usb-serial` or
 `VARIANT=pico-2` in front of any script in `hardware/scripts` or `enclosure`. Their case files are `enclosure/nes-style-case-*.sc`, and
-only the rear panel (`stl/rear-panel-*.stl`) is printed differently.
+the Pico version prints from `stl/pico-2/`, the others from `stl/`.
 
 ## Case
 
 | Part | Colour on the NES | Notes |
 |---|---|---|
 | `base`, `rear-panel`, `button-a`, `button-b`, `volume-knob` | Dark gray | |
-| `top-shell` | Light gray | The largest part: 184 x 149 mm, 54 mm tall |
+| `top-shell` | Light gray | The largest part: 184 x 145 mm, 54 mm tall |
 | `port-plate`, `front-stripe`, `rear-stripe` | Black | Glued in. `front-stripe` stands on its side, so use a brim |
 
 The STL files are already turned the way they should sit on the bed. No supports are needed: the widest bridge is
@@ -86,7 +88,7 @@ Hardware: four M3 x 12 socket screws, four M3 heat-set inserts (for a 4.0 mm hol
 2. Put the two button caps into the base from inside, flange inward.
 3. Lower the board into the base about 13 mm toward the open rear, then slide it forward until the volume shaft
    comes through and the holes line up.
-4. Drop the rear panel into its slot, put on the shell, and fasten everything from below with the four screws.
+4. Set the two feet of the rear panel into the floor and swing its top forward over the connectors. Put on the shell, and fasten everything from below with the four screws.
 5. Push on the knob.
 
 Print a button cap, the rear panel and the base first. The caps have 0.3 mm of play per side and the panel

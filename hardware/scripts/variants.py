@@ -49,6 +49,13 @@ def circuit(C, add, R, BLOCKS, NOTES):
             R(r, '4.7k', gp, gp + 'B', x, 160.02, 90)
             add(q, 'Transistor_BJT', 'Q_NPN_EBC', '2N3904', 'Package_TO_SOT_THT:TO-92_Inline', {1: 'GND', 2: gp + 'B', 3: net}, [(1, x + 16.51, 167.64, 0)])
         R('R32', '10k', 'A15', '+5V', 648.97, 184.15, 90)
+        # line out: one signal, balanced by impedance, so mono (TS) and balanced (TRS) cables both work
+        R('R36', '100 1%', 'OUT_L', 'LINE_T', 624.84, 226.06, 90)
+        R('R37', '100 1%', 'GND', 'LINE_R', 624.84, 241.3, 90)
+        add('J4', 'Connector_Audio', 'AudioJack3_Switch', 'NMJ6HFD2', 'Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HFD2_Horizontal',
+            {'T': 'LINE_T', 'R': 'LINE_R', 'S': 'GND', 'TN': None, 'RN': None, 'SN': None}, [(1, 673.1, 231.14, 180)])
+        BLOCKS.append(('LINE OUT, 1/4 inch', 594.36, 205.74, 713.74, 264.16))
+        NOTES.append((596.9, 261.62, 'Follows the volume knob. R37 matches R36, so balanced inputs cancel hum.'))
         BLOCKS.append(('PICO 2: USB PROGRAMMING, USB MIDI, POWER', 594.36, 45.72, 713.74, 195.58))
         NOTES.append((596.9, 193.04, 'While Q3 holds the CPU in reset its bus floats, R32 selects the flash, and the Pico writes it.'))
     else:
@@ -69,7 +76,10 @@ def board(P, CEN, SILK, REFPOS, W, H):
     for ref in ('R1', 'R2'): del CEN[ref]
     del P['J1']
     SILK[:] = [t for t in SILK if t[0] != 'USB-C 5V' and not t[0].startswith('NES-MIDI')]
-    SILK.append(('NES-MIDI  rev C  ' + {'pico-2': 'PICO 2', 'usb-serial': 'USB SERIAL'}[VARIANT], 107, 6, 1.4))
+    if VARIANT == 'usb-serial': SILK.append(('NES-MIDI  rev C  USB SERIAL', 107, 6, 1.4))
+    else:
+        SILK[:] = [t for t in SILK if t[0] != 'AUDIO OUT']
+        SILK.extend([('NES-MIDI rev D', 88.3, 4.5), ('LINE OUT', 106.68, 4.5), ('PHONES', 143, 18)])
     if VARIANT == 'usb-serial':
         SILK.append(('USB THIS END', 20, 3.5, 0.8))
         P['U14'] = (20 - 6.35, 3.68, 0)                   # module edge 1.4 mm past the board, connector 2.3 mm
@@ -78,10 +88,18 @@ def board(P, CEN, SILK, REFPOS, W, H):
         del CEN['JP2']
         P['U14'] = (21 - 8.89, 1.4, 0)
         P['U10'] = (89.5, 111, 0)                           # the UART makes room and moves next to the MIDI input
+        # every rear connector ends 1.85 mm past the board edge, level with the outside of the rear panel
+        P['SW1'] = (76, 1.5, 270)
+        P['J3'] = (143, 4.95, 180)
+        P['J4'] = (106.68 - 8.115, 24.05, 90)
+        P['U2'] = (99.06, 34, 0)                            # the line out jack needs the space behind it
+        CEN.update({'C3': (118.8, 74, 90), 'C4': (118.8, 31, 90), 'TP1': (92, 14, 0), 'R36': (122.5, 4, 0), 'R37': (122.5, 7.5, 0)})
+        for i, r in enumerate(('R18', 'R15', 'R14', 'R19', 'R16', 'R17')): CEN[r] = (122.5 + 10.6 * (i // 3), 14.5 + 3.5 * (i % 3), 0)
         CEN.update({'F1': (40, 4, 0), 'C1': (40, 11, 0), 'X2': (63, 107.5, 0), 'R7': (49, 107.5, 0), 'C12': (104.5, 104, 90),
                     'Q1': (40, 22, 0), 'R33': (40, 17.5, 0), 'Q2': (40, 32, 0), 'R34': (40, 27.5, 0), 'Q3': (40, 42, 0), 'R35': (40, 37.5, 0), 'R32': (40, 47.5, 0)})
         REFPOS.update({'Q1': (-4.5, 0), 'Q2': (-4.5, 0), 'Q3': (-4.5, 0)})
 BACK = (30, 108) if VARIANT == 'pico-2' else (80, 112)   # name on the back of the board
+REV = 'D' if VARIANT == 'pico-2' else 'C'
 WIDE = {'VBUS': 0.8} if VARIANT else {}
 
 def footprints(path):

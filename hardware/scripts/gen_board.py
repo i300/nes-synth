@@ -61,7 +61,7 @@ def main():
     b.SetLayerName(pcbnew.In1_Cu, 'GND.Cu'); b.SetLayerName(pcbnew.In2_Cu, 'PWR.Cu')
     b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER); b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
     ds = b.GetDesignSettings(); ds.SetBoardThickness(FromMM(1.6)); ds.m_TrackMinWidth = FromMM(0.2); ds.m_MinClearance = FromMM(0.15)
-    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision('C')
+    ds.SetAuxOrigin(mm(0, H)); tb = b.GetTitleBlock(); tb.SetTitle('NES CPU MIDI Synthesizer'); tb.SetRevision(variants.REV)
     root = ET.parse(HW + '/build/net.xml').getroot(); nets, padnet = {}, {}
     for n in root.find('nets'):
         ni = pcbnew.NETINFO_ITEM(b, n.get('name')); b.Add(ni); nets[n.get('name')] = ni
@@ -89,10 +89,10 @@ def main():
     missing = set(comps) ^ (set(P) | set(CEN))
     if missing: raise SystemExit('placement mismatch %s' % missing)
     # outline with 3 mm corners
-    R = 3
+    R = 3; JY = P['J3'][1] - 4.5                          # the jack's own notch starts this far inside the edge
     def edge(s):
         s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(FromMM(0.1)); b.Add(s)
-    for x1, y1, x2, y2 in ((R, 0, JX - 6.5, 0), (JX + 6.5, 0, W - R, 0), (W, R, W, H - R), (W - R, H, R, H), (0, H - R, 0, R)):
+    for x1, y1, x2, y2 in ((R, 0, JX - 6.5, 0), (JX + 6.5, 0, W - R, 0), *(((JX - 6.5, 0, JX - 6.5, JY), (JX + 6.5, 0, JX + 6.5, JY)) if JY > 1e-6 else ()), (W, R, W, H - R), (W - R, H, R, H), (0, H - R, 0, R)):
         s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT); s.SetStart(mm(x1, y1)); s.SetEnd(mm(x2, y2)); edge(s)
     q = R * (1 - math.sqrt(.5))
     for a, m, e in (((0, R), (q, q), (R, 0)), ((W - R, 0), (W - q, q), (W, R)), ((W, H - R), (W - q, H - q), (W - R, H)), ((R, H), (q, H - q), (0, H - R))):
@@ -102,7 +102,7 @@ def main():
         o.SetTextThickness(FromMM(max(0.15, size * .15))); o.SetTextAngleDegrees(rot); b.Add(o)
         if layer == pcbnew.B_SilkS: o.SetMirrored(True)
     for a in SILK: text(*a)
-    text('NES-MIDI rev C', *variants.BACK, 2, 0, pcbnew.B_SilkS)
+    text('NES-MIDI rev ' + variants.REV, *variants.BACK, 2, 0, pcbnew.B_SilkS)
     b.BuildListOfNets()
     if 'place' not in sys.argv: route(b, nets)
     for layer, net in ((pcbnew.In1_Cu, 'GND'), (pcbnew.In2_Cu, '+5V'), (pcbnew.F_Cu, 'GND'), (pcbnew.B_Cu, 'GND')):
