@@ -18,8 +18,8 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "C17","1u","C_Disc_D5.0mm_W2.5mm_P5.00mm",165.862000,-143.764000,90.000000,top
 "C18","10u 16V","CP_Radial_D6.3mm_P2.50mm",174.498000,-153.161999,0.000000,top
 "C19","100p","C_Disc_D5.0mm_W2.5mm_P5.00mm",194.310000,-138.176000,0.000000,top
-"C20","22p","C_Disc_D5.0mm_W2.5mm_P5.00mm",141.224000,-138.684000,90.000000,top
-"C21","22p","C_Disc_D5.0mm_W2.5mm_P5.00mm",141.224000,-146.050000,90.000000,top
+"C20","10p","C_Disc_D5.0mm_W2.5mm_P5.00mm",141.224000,-138.684000,90.000000,top
+"C21","10p","C_Disc_D5.0mm_W2.5mm_P5.00mm",141.224000,-146.050000,90.000000,top
 "C22","100p","C_Disc_D5.0mm_W2.5mm_P5.00mm",195.326000,-141.732000,0.000000,top
 "C23","220u 10V","CP_Radial_D8.0mm_P3.50mm",192.024000,-131.317999,0.000000,top
 "C24","220u 10V","CP_Radial_D8.0mm_P3.50mm",201.930000,-131.317999,0.000000,top
@@ -41,7 +41,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "R6","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",193.040000,-163.322000,0.000000,top
 "R7","33","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",96.012000,-158.242000,0.000000,top
 "R8","1M","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",132.079999,-130.810000,0.000000,top
-"R9","220","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",128.524000,-146.812000,0.000000,top
+"R9","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",128.524000,-146.812000,0.000000,top
 "R10","33","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",158.750000,-135.636000,90.000000,top
 "R11","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",163.829999,-178.562000,90.000000,top
 "R12","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",205.232000,-172.720000,90.000000,top
@@ -93,4 +93,4 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "U14","Waveshare RP2350-Plus-M (USB-C, Pico 2 pinout)","RaspberryPi_Pico_Socket",62.910000,-52.199999,0.000000,top
 "X1","ALT CLOCK 20.000 MHz 5V (option)","Oscillator_DIP-8",145.542000,-139.700000,0.000000,top
 "X2","8.000 MHz 5V","Oscillator_DIP-8",109.982000,-162.052000,0.000000,top
-"Y1","21.47727 MHz (salvaged)","Crystal_HC49-U_Vertical",135.890000,-141.224000,90.000000,top
+"Y1","21.47727 MHz (ECS-214.7-S-4)","Crystal_HC49-U_Vertical",135.890000,-141.224000,90.000000,top

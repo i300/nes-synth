@@ -14,7 +14,7 @@ CPU runs a small program of ours, and MIDI arrives as bytes in a UART at `$2000`
 **MIDI in.** The input follows the MIDI current loop: 220 ohm, reverse protection diode, optocoupler.
 8 MHz divided by 16 (UART divisor) and by 16 (UART oversampling) is exactly 31250 baud.
 
-**Clock.** The NES crystal and 74HCU04 make 21.47727 MHz, which the CPU divides by 12 to 1.789773 MHz.
+**Clock.** A 21.47727 MHz crystal and the 74HCU04 make the clock, which the CPU divides by 12 to 1.789773 MHz.
 Pitch depends on this. X1 is a spare position for a 5 V oscillator can.
 
 **Audio.** The 2A03 has two current outputs: pin 1 (both pulse channels) and pin 2 (triangle, noise, samples).
@@ -51,7 +51,7 @@ The UART interrupt drives the CPU IRQ. Mask the unused upper bits when reading `
 
 | | |
 |---|---|
-| JP1 | 1-2: NES crystal (normal). 2-3: oscillator can in X1 |
+| JP1 | 1-2: crystal Y1 (normal). 2-3: oscillator can in X1 |
 | JP2 | Fitted: the program can rewrite the flash. Open: flash is protected |
 | TP1-TP4 | Ground, M2, CPU clock, reset |
 
@@ -139,12 +139,11 @@ from that picture: measure it on the real board before printing.
 
 ## Not confirmed yet
 
-- **RAM chips.** The CPU is a US (NTSC) one and the 21.47727 MHz crystal was kept, as the design assumes. The
-  markings on the two RAM chips are still unchecked: they must be 2K x 8 parts with the 6116 pinout in the wide
-  (15.24 mm) 24-pin package.
-- **Crystal mode.** It is not known whether the salvaged crystal is a fundamental or overtone type. If it will
-  not start with this circuit, use a can in X1. A 20.000 MHz can works but shifts the tuning, which the
-  firmware's note table must then match.
+- **Crystal.** The original was lost. Y1 is now an [ECS-214.7-S-4](https://www.digikey.com/en/products/detail/ecs-inc/ECS-214-7-S-4/110145):
+  fundamental mode, 30 ohm at most, 0.5 mW drive at most ([datasheet](https://www.ecsxtal.com/store/pdf/hc_49us.pdf)). R9 went from 220 to 1k and C20 and C21
+  from 22p to 10p. A simple calculation put the old values at about 1.5 to 4 mW in the crystal, and the new ones at 0.2 to 0.3 mW for a typical crystal and up to
+  1 mW for a worst-case one. The part is cut for series resonance, so it should run about 0.05 % fast, or 1 cent sharp. None of this is measured. If it will
+  not start, try a lower R9 or use a can in X1. A 20.000 MHz can works but shifts the tuning, which the firmware's note table must then match.
 - **Bus hold time.** The UART needs its address held for 10 ns after a write and 20 ns after a read. There is no official figure
   for the 2A03, but [one owner measured](https://nesdev.nes.science/f9/t13993.xhtml) about 66 ns on one chip. Less U9's delay
   of up to about 25 ns, that leaves some 20 ns to spare. Check it with an oscilloscope on the first board.
@@ -214,6 +213,7 @@ and [this photo](https://commons.wikimedia.org/wiki/File:NES-Console-Set.jpg).
 
 ## Part notes
 
+- U1 and U3 to U8, from a photo on 2026-12-27: RP2A03G (US), two Sharp LH5116-15 (2K x 8, wide package judged from the photo), HD74LS139P, two MN74HC368, 74HCU04AP. All match the schematic.
 - RV1: Alps RK09K, horizontal, 6.5 mm shaft height, 10k. Buy the 20 mm shaft: the 15 mm one
   is too short for the knob. Audio (log) taper feels most even; linear also works.
 - U10 needs a through-hole PLCC-44 socket. Everything else is through-hole too.

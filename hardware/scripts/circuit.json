@@ -330,7 +330,7 @@
  },
  "R9": {
   "fp": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
-  "value": "220",
+  "value": "1k",
   "nets": {
    "1": "XTAL_DRV",
    "2": "XTAL_OUT"
@@ -338,7 +338,7 @@
  },
  "Y1": {
   "fp": "Crystal:Crystal_HC49-U_Vertical",
-  "value": "21.47727 MHz (salvaged)",
+  "value": "21.47727 MHz (ECS-214.7-S-4)",
   "nets": {
    "1": "XTAL_IN",
    "2": "XTAL_OUT"
@@ -346,7 +346,7 @@
  },
  "C20": {
   "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
-  "value": "22p",
+  "value": "10p",
   "nets": {
    "1": "XTAL_IN",
    "2": "GND"
@@ -354,7 +354,7 @@
  },
  "C21": {
   "fp": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
-  "value": "22p",
+  "value": "10p",
   "nets": {
    "1": "XTAL_OUT",
    "2": "GND"

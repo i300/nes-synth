@@ -29,10 +29,9 @@ were, and MIDI IN in the black band where the controllers plugged in.
 | U5 | 74LS139 | Address decoding |
 | U6, U7 | The two 74HC368 / 74LS368 | Channel switch and buttons in, LEDs out |
 | U8 | 74HCU04 | Crystal oscillator |
-| Y1 | 21.47727 MHz crystal | CPU clock, sets the tuning |
 
 Not used: the PPU (RP2C02, it only makes video), the CIC lockout chip, and the 74LS373 (it only serves the PPU).
-Every salvaged chip sits in a socket; the crystal is soldered. New parts are in [the BOM](hardware/pico-2/fab/nes-midi-pico-2-bom.csv).
+Every salvaged chip sits in a socket. The original crystal was lost, so Y1 is a new ECS-214.7-S-4 (21.47727 MHz, HC-49/US), soldered in. New parts are in [the BOM](hardware/pico-2/fab/nes-midi-pico-2-bom.csv).
 
 ## What is where
 

@@ -5257,7 +5257,7 @@
 				)
 			)
 		)
-		(property "Value" "21.47727 MHz (salvaged)"
+		(property "Value" "21.47727 MHz (ECS-214.7-S-4)"
 			(at 2.44 3.52 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -15034,7 +15034,7 @@
 				)
 			)
 		)
-		(property "Value" "22p"
+		(property "Value" "10p"
 			(at 2.5 2.5 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -24451,7 +24451,7 @@
 				)
 			)
 		)
-		(property "Value" "220"
+		(property "Value" "1k"
 			(at 3.81 2.37 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24871,7 +24871,7 @@
 				)
 			)
 		)
-		(property "Value" "22p"
+		(property "Value" "10p"
 			(at 2.5 2.5 90)
 			(layer "F.Fab")
 			(hide yes)
