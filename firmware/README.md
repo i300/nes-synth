@@ -92,8 +92,8 @@ The test script downloads the two emulators at fixed versions; they are not part
 
 ## Playing it in a browser
 
-Open `web/nes-midi.html`: a piano, controls and scopes for each sound channel, drum pads, buttons A, B and Reset, a
-demo and a MIDI file player. "Also on" sends what you play to more than one channel. It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
+Open `web/nes-midi.html`: the four voices with their scopes, an editor for the voice you pick, a piano, drum pads, buttons A, B
+and Reset, a demo and a MIDI file player. Under "Keys play", choose Chords (POLY) or any mix of voices to layer (MULTI). It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
 Connect MIDI works where the browser supports Web MIDI (Chrome, Edge, Firefox and Dia do, Safari does not). It listens to MIDI
 keyboards, and if the real board is plugged in over USB, it loads the board's saved settings and then controls the board. The page's
 own sound is off while a board is connected; Page sound turns it on. The [Pico](../pico/README.md) carries a copy of this page.

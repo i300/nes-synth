@@ -1,7 +1,6 @@
 // The synth page without its looks: the emulated board, what the controls send, songs, MIDI keyboards and the real board.
 const DATA = window.DATA, NOTE = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 export const CH = [['Pulse 1', '#ff6a6e'], ['Pulse 2', '#f0e442'], ['Triangle', '#38c8e8'], ['Noise', '#d8d8e4']];
-export const WHO = [['poly', 'Chords'], ['0', 'Pulse 1'], ['1', 'Pulse 2'], ['2', 'Triangle'], ['3', 'Drums']];
 export const PADS = [['Kick', 36], ['Snare', 38], ['Clap', 39], ['Hat', 42], ['Open hat', 46], ['Crash', 49], ['Low tom', 45], ['High tom', 50]];
 export const QWERTY = "awsedftgyhujkolp;'";
 // slider: label, MIDI controller, readout
@@ -160,10 +159,13 @@ export function setKnob(i, k, v) { cfg(i)[k] = v; cc(i, KNOB[k][1], v); draw(); 
 export function setWave(i, p) { cfg(i).duty = p; cc(i, 70, p * 32 + 16); draw(); }
 export function setNoise(v) { S.ch[3].metal = v; cc(3, 71, v); draw(); }
 export function setMute(i, v) { S.mute[i] = +v; tell({ gain: gains() }); draw(); }
-export function setAlso(list) {
-  release(); const gone = S.also.filter(c => !list.includes(c)); S.also = list;
-  if (song) { for (const c of gone) midi(0xB0 | c, 64, 0, 123, 0); pedal(); } else route(); draw();
+export function setVoices(list) {                         // the voices the keyboard plays, at least one; from POLY this changes to MULTI
+  const [who, ...also] = [...list].sort(); if (who == null) return; const old = outs(), was = multi();
+  if (!was) { S.also = also; return choose(String(who)); }
+  release(); S.who = String(who); S.also = also;
+  if (song) { for (const c of old) if (!list.includes(c)) midi(0xB0 | c, 64, 0, 123, 0); pedal(); } else route(); draw();
 }
+export const voicesPlayed = () => multi() ? outs() : [];
 export function setVelocity(v) { S.vel = v; draw(); }
 export function setTune(v) { S.tune = v; tuning(); draw(); }
 export function setLoud(v) { S.loud = v; tell({ volume: loudness() }); draw(); }
@@ -173,7 +175,8 @@ export const bend = x => each(0xE0, x & 127, x >> 7);
 export function octave(d) { const b = S.base + d; if (b >= 12 && b <= 96) { release(); S.base = b; draw(); } }
 function hush() { held.clear(); mark(); for (const c of [0, 1, 2, 3, 9]) midi(0xB0 | c, 120, 0); }
 export const panic = () => { stop(); hush(); };
-export const buttonA = () => choose(multi() ? 'poly' : '0');
+export const chords = () => { if (multi()) choose('poly'); };
+export const buttonA = () => { if (multi()) choose('poly'); else setVoices([0]); };
 export function buttonB() { power(); const p = (S.ch[0].env << 2 | [2, 1, 0, 3][S.ch[0].duty]) + 1 & 15; for (const i of multi() ? [0, 1] : [0]) { Object.assign(S.ch[i], program(p)); settings(i); } draw(); }
 function restart(bits) { stop(); held.clear(); mark(); power(); isReady = false; tell({ send: [[0, 'reset', bits], [.3, 'buttons', 0]] }); }
 export const reset = () => { restart(0); say('Restarted. The program tests its memory and UART first.'); };

@@ -5,7 +5,7 @@ import { Window, Button, Toggle, ToggleGroup, Slider, Gauge, Select, SelectTrigg
 import '@bruceblay/materia-ui/styles.css';
 import './app.css';
 import * as E from './engine.js';
-const { S, ui, CH, WHO, PADS, KNOB, KNOBS, QWERTY, name } = E;
+const { S, ui, CH, PADS, KNOB, KNOBS, QWERTY, name } = E;
 
 const WAVES = [[0, '12.5%', 'M1 11V1h3v10h21'], [1, '25%', 'M1 11V1h6v10h18'], [2, '50%', 'M1 11V1h12v10h12'], [3, '75%', 'M1 11V1h18v10h6']];
 const ENVELOPES = ['Organ: steady', 'Piano: slow fade', 'Pluck: quick fade', 'Pad: slow start', 'Custom'];
@@ -31,25 +31,37 @@ function useLive(draw) {
   }, []);
 }
 
-function Channel({ i }) {
-  const [title, color] = CH[i], c = E.cfg(i), canvas = useRef(), note = useRef(), [level, setLevel] = useState(0), env = i < 3 ? E.envelope(i) : 0;
+// One line of the party: a voice with its scope, note and level. Picking it opens it in the editor
+function Voice({ i, picked, pick }) {
+  const [title, color] = CH[i], c = E.cfg(i), canvas = useRef(), note = useRef(), [level, setLevel] = useState(0);
   useLive((s, v) => {
     const x = v[i]; setLevel(x.vol); E.scope(canvas.current, i, s.scope[i], x);
     note.current.textContent = !x.vol ? 'Silent' : i === 3 ? 'Rate ' + x.rate + '/15' : name(x.note) + '  ' + x.f.toFixed(x.f < 1000 ? 1 : 0) + ' Hz';
   });
-  return <Window className="channel" role="group" aria-label={title} style={{ '--c': color }}>
-    <div className="top"><h2>{title}</h2><Toggle pressed={!!S.mute[i]} onPressedChange={v => E.setMute(i, v)} aria-label={'Mute ' + title}>Mute</Toggle></div>
+  const sound = i === 3 ? NOISES.find(n => n[0] === noiseType(c))[1] : (i < 2 ? WAVES[c.duty][1] + ' ' : '') + ENVELOPES[E.envelope(i)].split(':')[0];
+  return <div className={'voice' + (picked ? ' picked' : '') + (S.mute[i] ? ' muted' : '')} role="group" aria-label={title} style={{ '--c': color }}>
     <canvas ref={canvas} role="img" aria-label={title + ' waveform'} />
-    <div className="out"><span ref={note}>Silent</span></div>
-    <Gauge variant="exp" value={level} max={15} showValues={false} aria-label={title + ' level'} />
-    {i < 2 && <ToggleGroup className="waves" aria-label={title + ' pulse width'} value={[String(c.duty)]} onValueChange={v => v.length && E.setWave(i, +v[0])}>
+    <div className="info"><div className="top"><Toggle className="pick" pressed={picked} onPressedChange={() => pick(i)} aria-label={'Edit ' + title}>{title}</Toggle><span className="sound">{sound}</span></div>
+      <div className="top"><span className="out" ref={note}>Silent</span><Toggle className="mute" pressed={!!S.mute[i]} onPressedChange={v => E.setMute(i, v)} aria-label={'Mute ' + title}>Mute</Toggle></div>
+      <Gauge variant="exp" value={level} max={15} showValues={false} aria-label={title + ' level'} /></div>
+  </div>;
+}
+const noiseType = c => c.metal < 43 ? 0 : c.metal < 85 ? 64 : 127;
+
+function Shape({ c }) {                                    // the envelope as a picture; time runs as on the sliders, not evenly
+  const x1 = 4 + c.a * .7, x2 = x1 + 6 + c.d * .8, x3 = x2 + 50, x4 = x3 + 4 + c.r * .7, y = v => 62 - v / 127 * 54;
+  return <svg className="shape" viewBox="0 0 340 68" preserveAspectRatio="none" role="img" aria-label="Envelope shape"><path className="fill" d={`M4 62L${x1} 8L${x2} ${y(c.s)}H${x3}L${x4} 62z`} /><path d={`M4 62L${x1} 8L${x2} ${y(c.s)}H${x3}L${x4} 62H336`} /></svg>;
+}
+function Editor({ i }) {
+  const [title, color] = CH[i], c = E.cfg(i), env = i < 3 ? E.envelope(i) : 0, shared = !E.multi() && i < 3;
+  return <Window className="editor" role="group" aria-label={title + ' sound'} style={{ '--c': color }}>
+    <div className="top"><h2>{shared ? 'Chord sound' : title}</h2><span className="aside">{shared ? 'Chords use one sound for all three voices' : i === 2 ? 'The triangle has no volume, only on and off' : ''}</span></div>
+    {i < 3 && <Shape c={c} />}
+    {(i < 2 || shared) && <ToggleGroup className="waves" aria-label={title + ' pulse width'} value={[String(c.duty)]} onValueChange={v => v.length && E.setWave(i, +v[0])}>
       {WAVES.map(([p, t, d]) => <Toggle key={p} value={String(p)}><svg viewBox="0 0 26 12" aria-hidden="true"><path d={d} /></svg>{t}</Toggle>)}</ToggleGroup>}
     {i < 3 ? <Pick label={title + ' envelope'} value={env} options={ENVELOPES.map((t, k) => [k, t]).filter(o => o[0] < 4 || env === 4)} onPick={v => E.setEnvelope(i, v)} />
-      : <><div className="pads">{PADS.map(([t, n]) => <Button key={n} size="sm" onPointerDown={e => { if (!e.button) E.on('p' + e.pointerId, n, E.drumCh(), 120); }}
-          onClick={e => { if (e.detail === 0) { E.on('c', n, E.drumCh(), 120); E.off('c'); } }}>{t}</Button>)}</div>
-        <Pick label="Noise type" value={c.metal < 43 ? 0 : c.metal < 85 ? 64 : 127} options={NOISES} onPick={E.setNoise} /></>}
-    <div className="knobs">{KNOBS[i].map(k => <Knob key={k} label={KNOB[k][0]} name={title + ' ' + KNOB[k][0].toLowerCase()} text={KNOB[k][2](c[k])} wide={k === 'vol' || i === 3} value={c[k]} onValueChange={v => E.setKnob(i, k, v)} />)}</div>
-    {i === 2 && <p className="aside">The NES triangle has no volume control, only on and off. With sustain at 0, a note stops when its decay ends.</p>}
+      : <Pick label="Noise type" value={noiseType(c)} options={NOISES} onPick={E.setNoise} />}
+    <div className="knobs">{KNOBS[shared ? 0 : i].map(k => <Knob key={k} label={KNOB[k][0]} name={title + ' ' + KNOB[k][0].toLowerCase()} text={KNOB[k][2](c[k])} wide={k === 'vol' || i === 3} value={c[k]} onValueChange={v => E.setKnob(i, k, v)} />)}</div>
   </Window>;
 }
 
@@ -84,41 +96,47 @@ function Bend() {                                          // springs back when 
   return <Knob label="Pitch bend" text={Math.abs(t) < .01 ? '0' : (t > 0 ? '+' : '−') + Math.abs(t).toFixed(1)} max={16383} value={x} onValueChange={set} />;
 }
 function Keyboard() {
-  const cents = Math.round(1200 * Math.log2(S.tune / 440)), multi = E.multi();
+  const cents = Math.round(1200 * Math.log2(S.tune / 440)), played = E.voicesPlayed().map(String);
   return <Window className="keyboard" role="group" aria-label="Keyboard">
-    <div className="bar"><ToggleGroup aria-label="What the keyboard plays" value={[S.who]} onValueChange={v => v.length && E.choose(v[0])}>{WHO.map(([v, t]) => <Toggle key={v} value={v}>{t}</Toggle>)}</ToggleGroup>
-      <div className="row"><Button size="sm" aria-label="Octave down" onClick={() => E.octave(-12)}>Octave −</Button><Button size="sm" aria-label="Octave up" onClick={() => E.octave(12)}>Octave +</Button></div></div>
-    {multi && <div className="bar"><div className="row"><span className="tag">Also on</span><ToggleGroup multiple aria-label="Also play on" value={S.also.map(String)} onValueChange={v => E.setAlso(v.map(Number).filter(c => c !== +S.who))}>
-      {WHO.slice(1).filter(([v]) => v !== S.who).map(([v, t]) => <Toggle key={v} value={v}>{t}</Toggle>)}</ToggleGroup></div></div>}
+    <div className="bar"><div className="row"><span className="tag">Keys play</span><Toggle pressed={!played.length} onPressedChange={E.chords}>Chords</Toggle>
+      <ToggleGroup multiple aria-label="Voices the keyboard plays" value={played} onValueChange={v => E.setVoices(v.map(Number))}>{CH.map(([t], i) => <Toggle key={i} value={String(i)}>{i === 3 ? 'Drums' : t}</Toggle>)}</ToggleGroup></div>
+      <div className="row"><Toggle pressed={S.sus} onPressedChange={E.setSustain}>Sustain</Toggle><Button size="sm" aria-label="Octave down" onClick={() => E.octave(-12)}>Octave −</Button><Button size="sm" aria-label="Octave up" onClick={() => E.octave(12)}>Octave +</Button></div></div>
     <Piano />
+    <div className="pads" role="group" aria-label="Drum pads">{PADS.map(([t, n]) => <Button key={n} size="sm" onPointerDown={e => { if (!e.button) E.on('p' + e.pointerId, n, E.drumCh(), 120); }}
+      onClick={e => { if (e.detail === 0) { E.on('c', n, E.drumCh(), 120); E.off('c'); } }}>{t}</Button>)}</div>
     <div className="knobs four">
       <Knob label="Velocity" text={S.vel} min={1} value={S.vel} onValueChange={E.setVelocity} /><Bend />
       <Knob label="Loudness" text={S.loud + '%'} max={100} value={S.loud} onValueChange={E.setLoud} />
       <Knob label="Tuning, A" name="Tuning, frequency of A" text={S.tune + ' Hz' + (cents ? ' (' + (cents > 0 ? '+' : '−') + Math.abs(cents) + '¢)' : '')} min={415} max={466} step={.5} value={S.tune} onValueChange={E.setTune} />
     </div>
-    <div className="row"><Button size="sm" onClick={() => E.setTune(440)}>Tune to 440</Button><Button size="sm" onClick={E.panic}>All notes off</Button><Toggle pressed={S.sus} onPressedChange={E.setSustain}>Sustain</Toggle></div>
   </Window>;
 }
 
 function Lights() {
   const [s, set] = useState({ leds: 0, text: 'Off' });
-  useLive(x => { const text = !x.ready ? 'Starting or test tone' : x.mode ? 'MULTI: one voice per channel' : 'POLY: three-note chords'; set(o => o.leds === x.leds && o.text === text ? o : { leds: x.leds, text }); });
+  useLive(x => { const text = !x.ready ? 'Starting' : x.mode ? 'MULTI mode' : 'POLY mode'; set(o => o.leds === x.leds && o.text === text ? o : { leds: x.leds, text }); });
   return <div><div className="row"><span className="led" style={{ '--l': '#5ce46c' }}><b className={s.leds & 1 ? 'on' : ''} />MIDI</span><span className="led" style={{ '--l': '#f0e442' }}><b className={s.leds & 2 ? 'on' : ''} />STATUS</span></div><div id="mode">{s.text}</div></div>;
 }
-function Message() { const text = use(() => ui.msg); return <div id="msg" role="status">{text}</div>; }
-function Hint() { return <span id="hint">{use(() => ui.hint)}</span>; }
+function Help() { const msg = use(() => ui.msg), hint = use(() => ui.hint); return <span id="msg" role="status">{msg || hint}</span>; }
 
 function App() {
-  use(() => ui.version); use(() => ui.song); const file = useRef();
+  use(() => ui.version); use(() => ui.song); const file = useRef(), [picked, pick] = useState(0);
   return <>
-    <Window className="head"><div><h1>NES MIDI synth</h1><p>The board’s own program, running on an emulated NES CPU in this page. <Hint /></p></div>
-      <div className="row"><Button id="demo" onClick={E.demo}>{ui.song ? 'Stop' : 'Play demo'}</Button><Button onClick={() => file.current.click()}>Open MIDI file</Button>
-        <input ref={file} id="file" type="file" accept=".mid,.midi" aria-label="MIDI file" hidden onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) E.play(f); }} />
-        <Button id="midi" onClick={E.connect}>Connect MIDI</Button>{ui.linked && <Toggle pressed={S.mon} onPressedChange={E.setMonitor}>Page sound</Toggle>}</div>
-      <Message /></Window>
-    <main><Keyboard /><div className="channels">{CH.map((_, i) => <Channel key={i} i={i} />)}</div>
-      <Window className="board" role="group" aria-label="Board controls"><div className="row"><Button id="ba" aria-label="Button A, switch mode" onClick={E.buttonA}>A: Mode</Button><Button id="bb" aria-label="Button B, next sound" onClick={E.buttonB}>B: Sound</Button></div>
-        <Lights /><div className="row"><Button size="sm" id="reset" onClick={E.reset}>Reset</Button><Button size="sm" onClick={E.testTone}>Reset with A held: test tone</Button></div></Window></main>
+    <Window className="head"><h1>NES MIDI synth</h1><Help /></Window>
+    <main>
+      <Window className="party" role="group" aria-label="Voices">{CH.map((_, i) => <Voice key={i} i={i} picked={picked === i} pick={pick} />)}</Window>
+      <Editor i={picked} />
+      <div className="side">
+        <Window className="menu" role="group" aria-label="Menu"><Button variant="ghost" id="demo" onClick={E.demo}>{ui.song ? 'Stop' : 'Play demo'}</Button><Button variant="ghost" onClick={() => file.current.click()}>Open MIDI file</Button>
+          <Button variant="ghost" id="midi" onClick={E.connect}>Connect MIDI</Button><Button variant="ghost" onClick={E.panic}>All notes off</Button><Button variant="ghost" onClick={() => E.setTune(440)}>Tune to 440</Button>
+          {ui.linked && <Toggle pressed={S.mon} onPressedChange={E.setMonitor}>Page sound</Toggle>}
+          <input ref={file} id="file" type="file" accept=".mid,.midi" aria-label="MIDI file" hidden onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) E.play(f); }} /></Window>
+        <Window className="board" role="group" aria-label="The board"><Lights />
+          <Button variant="ghost" id="ba" aria-label="Button A, switch mode" onClick={E.buttonA}>A: Mode</Button><Button variant="ghost" id="bb" aria-label="Button B, next sound" onClick={E.buttonB}>B: Sound</Button>
+          <Button variant="ghost" id="reset" onClick={E.reset}>Reset</Button><Button variant="ghost" aria-label="Reset with A held: test tone" onClick={E.testTone}>Test tone</Button></Window>
+      </div>
+      <Keyboard />
+    </main>
     <footer><p>Contains work by others: <a href="https://github.com/bruceblay/materia-ui">Materia UI</a> by Bruce Blay (MIT), <a href="https://react.dev">React</a> by Meta (MIT), <a href="https://github.com/vercel-labs/ui">UI SDK</a> by Vercel (Apache 2.0), the font Reactor7 by <a href="http://fontstruct.com/fontstructors/caveras">Caveras</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>),
       sound from <a href="https://github.com/libgme/game-music-emu">Nes_Snd_Emu</a>, © 2003–2006 Shay Green (<a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html">LGPL 2.1</a>), and the 6502 from <a href="https://github.com/floooh/chips">chips</a>, © 2018 Andre Weissflog (zlib license).</p></footer>
   </>;
