@@ -79,6 +79,7 @@ v_hi:     .res 4        ; last period high byte written, $FF = write again
 ; parts: POLY uses part 0 for keys and part 3 for drums
 pt_vol:   .res 4
 pt_expr:  .res 4
+pt_wind:  .res 4        ; CC 2 (breath) replaces the velocity, $FF = none seen
 pt_gain:  .res 4
 pt_mod:   .res 4
 pt_prog:  .res 4
@@ -763,6 +764,10 @@ control:
   bne :+
   sty pt_mod, x
   rts
+: cmp #2
+  bne :+
+  sty pt_wind, x
+  rts
 : cmp #7
   bne :+
   sty pt_vol, x
@@ -928,6 +933,8 @@ part_defaults:
   sta pt_expr, x
   sta pt_rpnl, x
   sta pt_rpnh, x
+  lda #$FF
+  sta pt_wind, x
   rts
 
 ; X = part, A = program: bits 0-1 waveform, bits 2-3 envelope. Loads the preset's values, which controllers can change.
@@ -1180,15 +1187,18 @@ update_noise:
 : sta $400E
   rts
 
-; X = voice -> A = 0-15 from velocity, part volume and envelope
+; X = voice -> A = 0-15 from velocity or breath, part volume and envelope
 volume:
   ldy v_part, x
   lda pt_gain, y
   beq @ret
   asl
   sta mb
+  lda pt_wind, y
+  beq @ret              ; no breath: silent
+  bpl :+
   lda v_vel, x
-  asl
+: asl
   jsr mul
   sta mb
   lda v_env, x

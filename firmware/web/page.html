@@ -83,6 +83,7 @@ const KNOB = { a: ['Attack', 73, time], d: ['Decay', 75, time], s: ['Sustain', 7
   mod: ['Vibrato', 1, v => v], speed: ['Speed', 76, v => (Math.max(1, v * 104 >> 8) * 60 / 256).toFixed(1) + ' Hz'], vol: ['Volume', 7, v => v],
   tune: ['Drum pitch', 74, v => { const n = (v >> 2) - 16; return n > 0 ? '+' + n : n < 0 ? '−' + -n : 'Normal'; }] };
 const KNOBS = [['a','d','s','r','mod','speed','vol'],['a','d','s','r','mod','speed','vol'],['d','s','mod','speed'],['tune','vol']];
+const CCS = { 1: 'vibrato', 2: 'breath', 7: 'volume', 11: 'expression', 64: 'sustain pedal', 70: 'pulse width', 71: 'noise type', 72: 'release', 73: 'attack', 74: 'drum pitch', 75: 'decay', 76: 'vibrato speed', 79: 'sustain level' };
 const S = { who: 'poly', base: 48, vel: 100, loud: 70, mute: [0,0,0,0], ch: [0,1,2,3].map(i => (i < 3 ? { duty: i === 1 ? 1 : 2, vol: 127, mod: 0, speed: 64 } : { vol: 127, tune: 64, metal: 0 })) };
 
 // ---- emulated board: runs in the audio thread
@@ -151,8 +152,10 @@ function choose(w) {
   if (want !== expect) { expect = want; const at = Math.max(0, wait - performance.now()) / 1000; wait = performance.now() + at * 1000 + 140;
     tell({ send: [[at, 'buttons', 1], [at + .06, 'buttons', 0]] }); }
 }
+let blown = false;                                        // a wind controller set the loudness: undo that before other notes
+function unblow() { if (!blown) return; blown = false; for (const c of [0, 1, 2, 3]) midi(0xB0 | c, 121, 0); all(); }
 const held = new Map();                                   // who holds it -> [channel, note]
-function on(id, n, ch = keyCh(), v = S.vel) { if (n < 0 || n > 127) return; off(id); power(); held.set(id, [ch, n]); midi(0x90 | ch, n, v); mark(); }
+function on(id, n, ch = keyCh(), v = S.vel) { if (n < 0 || n > 127) return; off(id); power(); if (ch !== drumCh()) unblow(); held.set(id, [ch, n]); midi(0x90 | ch, n, v); mark(); }
 function off(id) { const h = held.get(id); if (!h) return; held.delete(id); if (![...held.values()].some(x => x[0] === h[0] && x[1] === h[1])) midi(0x80 | h[0], h[1], 0); mark(); }
 function release() { for (const id of [...held.keys()]) off(id); }
 
@@ -280,7 +283,7 @@ $('tone').onclick = () => { restart(1); say('Plain 440 Hz tone, as on the board.
 
 // ---- songs
 function stop() { if (!song) return; tell({ clear: 1 }); song = false; $('demo').textContent = 'Play demo'; say(''); hush(); }
-function perform(ev, text) { song = true; $('demo').textContent = 'Stop'; say(text); tell({ send: ev.map(([t, b]) => [t + .4, 'midi', b]) }); }
+function perform(ev, text) { unblow(); song = true; $('demo').textContent = 'Stop'; say(text); tell({ send: ev.map(([t, b]) => [t + .4, 'midi', b]) }); }
 function tune() {
   const ev = [], step = 60 / 132 / 4, note = (ch, at, len, n, v = 100) => ev.push([at * step, [0x90 | ch, n, v]], [(at + len) * step - .004, [0x80 | ch, n, 0]]);
   const chords = [[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
@@ -340,7 +343,12 @@ else {
     try {
       const a = await navigator.requestMIDIAccess(), hook = () => {
         const list = [...a.inputs.values()]; say(list.length ? 'Listening to ' + list.map(i => i.name).join(', ') : 'No MIDI keyboard found. Plug one in.');
-        for (const i of list) i.onmidimessage = ({ data: [s, ...d] }) => { if (s < 0xF0) midi(s & 0xF0 | ((s & 15) === 9 ? drumCh() : keyCh()), ...d); };
+        for (const i of list) i.onmidimessage = ({ data: [s, ...d] }) => {
+          if (s >= 0xF0) return; const k = s >> 4; if (k === 11 && d[0] === 2) blown = true;
+          midi(s & 0xF0 | ((s & 15) === 9 ? drumCh() : keyCh()), ...d);
+          say('Received: ' + (k === 9 && d[1] ? 'note ' + name(d[0]) + ', velocity ' + d[1] : k < 10 ? 'note ' + name(d[0]) + ' off' : k === 11 ? (CCS[d[0]] || 'controller') + ' (CC ' + d[0] + ') ' + d[1]
+            : k === 10 || k === 13 ? 'aftertouch ' + d[d.length - 1] + ' (not used by the synth)' : k === 12 ? 'program ' + d[0] : 'pitch bend ' + (d[0] + d[1] * 128 - 8192)));
+        };
       };
       a.onstatechange = hook; hook();
     } catch { say('The browser did not allow MIDI. Check the site permissions next to the address bar, then try again.'); }

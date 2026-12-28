@@ -25,6 +25,7 @@ newest key wins, and an older key that is still down comes back.
 | MIDI message | Effect |
 |---|---|
 | Velocity, CC 7, CC 11 | Volume in 15 steps (not on the triangle, which has none) |
+| CC 2 (breath) | Loudness while a note plays, for wind controllers. From its first message it replaces the velocity, until CC 121, button A or a reset |
 | Pitch bend | 2 semitones, or up to 24 with RPN 0 |
 | CC 1, CC 76 | Vibrato depth, and speed up to 12 Hz (64 = 6.1 Hz) |
 | CC 73, 75, 72 | Attack, decay and release time |

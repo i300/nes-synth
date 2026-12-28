@@ -107,6 +107,13 @@ check('velocity sets the volume', vs[0] >= 1 and vs == sorted(vs) and len(set(vs
 r = Run('volume', [on(S, 60, 127), cc(S + 50, 7, 64), cc(S + 100, 11, 64), cc(S + 150, 7, 0)], .6)
 vs = [r.vol(0, S + t) for t in (40, 90, 140, 190)]; check('volume and expression', vs == [15, 8, 4, 0], vs)
 
+r = Run('breath', [on(S, 60, 40), cc(S + 50, 2, 127), cc(S + 100, 2, 64), cc(S + 150, 2, 0), cc(S + 200, 2, 100), on(S + 250, 64, 1), off(S + 251, 60),
+                   (S + 300, 'midi', 0xD0, 30), cc(S + 350, 121, 0)], .8)
+vs = [r.vol(0, S + t) for t in (40, 90, 140, 190, 240)] + [r.vol(1, S + t) for t in (290, 340, 390)]
+check('breath (CC 2) follows a held note and replaces the velocity', vs == [5, 15, 8, 0, 12, 12, 12, 1], vs)
+r = Run('breath_tri', press(S) + [on(S + 100, 60, 100, 2), cc(S + 150, 2, 0, 2), cc(S + 200, 2, 50, 2), on(S + 201, 60, 100, 0)], .8)
+check('breath 0 stops the triangle, other channels keep their velocity', [r.vol(2, S + t) for t in (140, 190, 240)] == [15, 0, 15] and r.vol(0, S + 240) == 12, r.vol(0, S + 240))
+
 # ---- MIDI stream details
 r = Run('running', [(S, 'midi', 0x90, 60, 100, 64, 100), (S + 50, 'midi', 60, 0), (S + 100, 'midi', 0x90, 0xF8, 67, 0xFE, 100),
                     (S + 150, 'midi', 0xF0, 0x7E, 60, 100, 0xF7), (S + 160, 'midi', 0xF2, 1, 2, 72, 100), (S + 200, 'midi', 0xC0, 0, 0xD0, 50, 0xA0, 60, 1, 0x90, 76, 100)], .8)
