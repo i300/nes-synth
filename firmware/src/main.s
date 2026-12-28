@@ -96,7 +96,9 @@ pt_rpnl:  .res 4
 pt_rpnh:  .res 4
 pt_bendl: .res 4        ; bend in 1/256 semitone, signed 16 bit
 pt_bendh: .res 4
-pt_offl:  .res 4        ; bend + vibrato
+pt_tunl:  .res 4        ; fine tuning, same unit
+pt_tunh:  .res 4
+pt_offl:  .res 4        ; bend + tuning + vibrato
 pt_offh:  .res 4
 st_cnt:   .res 4
 
@@ -338,6 +340,8 @@ uart_ok:
   lda #26               ; vibrato at 6.1 Hz
   sta pt_speed, x
   lda #0
+  sta pt_tunl, x
+  sta pt_tunh, x
   jsr set_program
   lda #$FF
   sta v_hi, x
@@ -780,6 +784,8 @@ control:
   beq @pedal
   cmp #6
   beq @data
+  cmp #38
+  beq @data_low
   cmp #70
   bcc @ret
   cmp #80
@@ -805,9 +811,41 @@ control:
 @rpnh:
   sty pt_rpnh, x
   rts
-@data:                  ; RPN 0 = pitch bend range
+@data_low:              ; RPN 1, low part: steps of 1/256 semitone
   lda pt_rpnl, x
+  eor #1
   ora pt_rpnh, x
+  bne @ret
+  tya
+  lsr
+  lsr
+  lsr
+  lsr
+  lsr
+  sta t0
+  lda pt_tunl, x
+  and #$FC
+  ora t0
+  sta pt_tunl, x
+  rts
+@tune:                  ; RPN 1 = fine tuning: 0-127 is -1 to +1 semitone, so value * 4 - 256
+  tya
+  asl
+  asl
+  sta pt_tunl, x
+  lda #0
+  cpy #64
+  bcs :+
+  lda #$FF
+: sta pt_tunh, x
+  rts
+@data:                  ; RPN 0 = pitch bend range
+  lda pt_rpnh, x
+  bne @ret
+  lda pt_rpnl, x
+  cmp #1
+  beq @tune
+  cmp #0
   bne @ret
   cpy #25
   bcc :+
@@ -1031,11 +1069,14 @@ bend:
   jsr set_offset
   jmp update_all
 
-; X = part: offset = bend + vibrato (up to 1/2 semitone each way)
+; X = part: offset = bend + tuning + vibrato (up to 1/2 semitone each way)
 set_offset:
+  clc
   lda pt_bendl, x
+  adc pt_tunl, x
   sta pt_offl, x
   lda pt_bendh, x
+  adc pt_tunh, x
   sta pt_offh, x
   lda pt_mod, x
   beq @ret

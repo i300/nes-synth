@@ -27,6 +27,7 @@ newest key wins, and an older key that is still down comes back.
 | Velocity, CC 7, CC 11 | Volume in 15 steps (not on the triangle, which has none) |
 | CC 2 (breath) | Loudness while a note plays, for wind controllers. From its first message it replaces the velocity, until CC 121, button A or a reset |
 | Pitch bend | 2 semitones, or up to 24 with RPN 0 |
+| RPN 1 (CC 101 = 0, CC 100 = 1, then CC 6 and 38) | Tuning of the channel, 1 semitone each way: A = 415 to 466 Hz. 8192 = 440 Hz |
 | CC 1, CC 76 | Vibrato depth, and speed up to 12 Hz (64 = 6.1 Hz) |
 | CC 73, 75, 72 | Attack, decay and release time |
 | CC 79 | Sustain level |

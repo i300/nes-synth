@@ -175,6 +175,17 @@ r = Run('drumctl', [on(S, 38, 127, 9)] + [x for i, (c, v) in enumerate([(74, 80)
 got = [r.regs(S + t)[0x400E] for t in (30, 70, 110, 150, 190, 230, 270, 310, 335, 360, 390)]
 check('CC 74 and 71: drum pitch and metallic mode', got == [7, 3, 15, 15, 0, 7, 7, 0x87, 0x84, 4, 0x84], got)
 
+def tuning(t, x, ch=0): return [cc(t, 101, 0, ch), cc(t + 1, 100, 1, ch), cc(t + 2, 6, x >> 7, ch), cc(t + 3, 38, x & 127, ch), cc(t + 4, 101, 127, ch), cc(t + 5, 100, 127, ch)]
+def cents(hz): return 1200 * math.log2(hz / 440)
+sc = [on(S, 57), cc(S + 10, 6, 0), cc(S + 11, 38, 0)]; hzs = (432, 415.31, 466, 443, 440)
+for i, h in enumerate(hzs): sc += tuning(S + 100 + i * 100, max(0, min(16383, round(8192 + cents(h) * 81.92))))
+r = Run('tuning', sc + [cc(S + 580, 6, 12)], 1.2)
+got = [440 * 2 ** ((r.pitch(0, S + 190 + i * 100) - 57) / 12) for i in range(5)]
+check('fine tuning (RPN 1), A = 415 to 466 Hz', all(abs(cents(a) - cents(b)) < 2.5 for a, b in zip(got, hzs)) and abs(r.pitch(0, S + 90) - 57) < .03 and abs(r.pitch(0, S + 700) - 57) < .03, [round(x, 1) for x in got])
+r = Run('tuning_keep', press(S) + tuning(S + 100, 5570, 0) + [cc(S + 110, 121, 0), on(S + 120, 57), on(S + 121, 57, 100, 1), bend(S + 200, 16383), cc(S + 250, 101, 0), cc(S + 251, 100, 0), cc(S + 252, 6, 2)], .9)
+ps = [r.pitch(0, S + 180), r.pitch(1, S + 180), r.pitch(0, S + 240)]
+check('tuning adds to the bend, is per channel, survives a controller reset', all(abs(p - e) < .04 for p, e in zip(ps, (56.68, 57, 58.68))), [round(p, 2) for p in ps])
+
 # ---- MULTI
 r = Run('multi', press(S) + [on(S + 100, 60, 100, 0), on(S + 101, 64, 100, 1), on(S + 102, 40, 100, 2), on(S + 103, 38, 127, 3), on(S + 200, 67, 100, 0), on(S + 230, 72, 100, 0),
         off(S + 260, 67, 0), off(S + 300, 72, 0), off(S + 350, 60, 0), on(S + 400, 60, 100, 4)], 1)
