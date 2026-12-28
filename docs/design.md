@@ -74,6 +74,9 @@ USB-C -> Pico 2 board -> transistor --'
 - For USB MIDI, the Pico is the USB device. It unpacks each USB message and sends the same serial bytes through Q1.
   The synth program cannot tell the two sources apart.
 - Both sources can only pull the line low, so neither damages the other. Bytes sent at the same moment would garble.
+- The Pico also shows the computer a read-only drive with the web page that controls the synth. It saves the sound settings
+  that arrive over USB and sends them to the synth one second after power-up. It can't see changes made with the buttons or
+  through the MIDI IN jack, so those are not saved. Pressing RESET restarts the synth but not the Pico, so the default sound stays until the next power-up.
 - To update the program, the Pico holds the CPU in reset. The CPU then lets go of the address and data lines, and the
   Pico drives them to erase and write the flash. When it releases reset, the CPU starts the new program.
 
@@ -93,10 +96,10 @@ its own KiCad project and case file. Both are designed and checked, but only the
 | Blank flash chip | needs a separate programmer once | programmed over USB |
 | Who writes the flash | the NES CPU, with a loader in the flash | the Pico, while the CPU is held in reset |
 | A bad update | safe while the loader is intact; if not, the chip needs a programmer | can always be redone |
-| MIDI from a computer | needs a bridge program, because the computer sees a serial port | can appear as a normal USB MIDI device |
+| MIDI from a computer | needs a bridge program, because the computer sees a serial port | appears as a normal USB MIDI device |
 | Other added parts | 1 diode, 1 resistor, 2 sockets | 3 transistors, 5 resistors, 2 sockets |
 | Parts removed | J1, R1, R2 | J1, R1, R2, JP2 |
-| Software | not written: loader in the synth program, update script | [written](../pico/README.md), not yet run on hardware |
+| Software | not written: loader in the synth program, update script | [written](../pico/README.md): USB MIDI, control page, saved settings, flash writing. Tested in emulation, not yet run on hardware |
 
 In both, the module brings power in through its own connector, sits in sockets, and shares the MIDI input line. So use
 USB or the MIDI port for notes, not both at once. The serial version prints the same parts as the base except for the rear panel. The Pico version has its own set in `enclosure/stl/pico-2/`.

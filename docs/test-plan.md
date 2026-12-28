@@ -48,7 +48,7 @@ All sockets empty, no USB module.
 
 The board gets its 5 V only through the USB module's socket, U14.
 
-- [ ] Before using the module in the board, load `nes-midi.uf2` onto it: hold BOOT while plugging it in, then drag the file onto the drive. The computer should then list "NES MIDI Synth".
+- [ ] Before using the module in the board, load `nes-midi.uf2` onto it: hold BOOT while plugging it in, then drag the file onto the drive. The computer should then show a small drive, NES SYNTH, and list "NES MIDI Synth".
 - [ ] Power the board. With a bench supply, leave the module out and feed 5.0 V, limited to 200 mA, into U14 pin 40 with ground on pin 38. Otherwise fit the module and plug in USB. Never use both.
 - [ ] The red POWER light is on.
 - [ ] Every 5 V pin in the Stage 1 table reads 4.75 to 5.25 V.
@@ -129,6 +129,8 @@ Test USB first, then the MIDI IN jack. Don't send notes to both at once, because
 - [ ] Button B changes the sound. Button A makes STATUS blink slowly (MULTI), and again returns it to steady (POLY).
 - [ ] Each of the four channel switches changes the channel it listens to. It takes effect at once.
 - [ ] Sending "all notes off" (CC 123) silences a held note.
+- [ ] Control page: set the channel switch to 1, open the page on the NES SYNTH drive in Chrome, Edge, Firefox or Dia, and press Connect MIDI. Changing the sound on the page changes what you hear.
+- [ ] Saved settings: pick a clearly different sound on the page, stop playing for 5 seconds, then unplug USB and plug it back in. Wait 2 seconds and play: the sound is still there. Sounds picked with button B are not saved, and RESET brings back the default sound until the next power-up.
 - [ ] MIDI IN jack: the same notes play from a keyboard while USB only supplies power.
 - [ ] Ten minutes of a busy MIDI file: no stuck notes, and STATUS never flickers fast, which would mean damaged bytes.
 
