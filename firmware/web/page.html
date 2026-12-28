@@ -11,6 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
 .band{padding:16px max(16px,calc((100vw - 1240px)/2))}
 h1{margin:0;font-size:clamp(32px,4.4vw,46px);line-height:1.05;font-weight:800;font-stretch:115%;letter-spacing:-.01em}
+footer{font-size:14px;color:var(--soft)}footer a{color:inherit}
 h2{margin:0;font-size:18px;font-weight:700}p{margin:0;max-width:66ch}
 header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}header p{color:var(--soft);margin-top:6px}
 button,.file{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:5px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
@@ -66,6 +67,7 @@ select{font:inherit;min-height:44px;width:100%;border-radius:5px;border:1px soli
 <div><div class="row"><span class="led" style="--l:#38e06a"><b id="l1"></b>MIDI</span><span class="led" style="--l:#ffc928"><b id="l2"></b>STATUS</span></div><div id="mode" class="msg">Off</div></div>
 <div><div class="row"><button id="reset">Reset</button><button id="tone">Reset with A held: test tone</button></div><div id="msg" role="status" style="margin-top:8px"></div></div>
 </section>
+<footer class="band"><p>Contains two emulators by others: sound from <a href="https://github.com/libgme/game-music-emu">Nes_Snd_Emu</a>, © 2003–2006 Shay Green, under the <a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html">LGPL 2.1</a>, and the 6502 from <a href="https://github.com/floooh/chips">chips</a>, © 2018 Andre Weissflog, under the zlib license.</p></footer>
 <script id="machine">
 /*MACHINE*/
 </script>

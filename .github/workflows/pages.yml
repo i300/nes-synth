@@ -1,0 +1,33 @@
+# Puts the synth page (firmware/web/nes-midi.html) online with GitHub Pages.
+# Once, in the repository on GitHub: Settings > Pages > Source: "GitHub Actions".
+# The page is committed ready-made. After a change, run firmware/web/build.sh and commit the result.
+name: Web page
+on:
+  push:
+    branches: [main]
+    paths: [firmware/web/nes-midi.html, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: install -D -m 644 firmware/web/nes-midi.html site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

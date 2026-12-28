@@ -102,6 +102,9 @@ After changing the program, run `make test` and then `web/build.sh` and `../pico
 the native emulator. It needs [uv](https://docs.astral.sh/uv/), which fetches the zig compiler. Edit `web/page.html` and
 `web/machine.js`, not `web/nes-midi.html`.
 
+**Online:** `.github/workflows/pages.yml` puts the page on GitHub Pages whenever a changed `web/nes-midi.html` reaches `main`. Turn it on
+once in the repository's Settings, Pages, Source: GitHub Actions. The workflow does not build the page, so commit the built file.
+
 ## Limits of the emulation
 
 What this cannot show: bus timing (the UART hold time in `docs/design.md`), whether the crystal starts, the analog
