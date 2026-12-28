@@ -28,7 +28,8 @@ newest key wins, and an older key that is still down comes back.
 | CC 2 (breath) | Loudness while a note plays, for wind controllers. From its first message it replaces the velocity, until CC 121, button A or a reset |
 | Pitch bend | 2 semitones, or up to 24 with RPN 0 |
 | RPN 1 (CC 101 = 0, CC 100 = 1, then CC 6 and 38) | Tuning of the channel, 1 semitone each way: A = 415 to 466 Hz. 8192 = 440 Hz |
-| CC 1, CC 76 | Vibrato depth, and speed up to 12 Hz (64 = 6.1 Hz) |
+| CC 1, CC 77 | Vibrato depth: mod wheel, and a setting that stays. They add up |
+| CC 76 | Vibrato speed, up to 12 Hz (64 = 6.1 Hz) |
 | CC 73, 75, 72 | Attack, decay and release time |
 | CC 79 | Sustain level |
 | CC 70 | Pulse width: 0-31 = 12.5 %, 32-63 = 25 %, 64-95 = 50 %, 96-127 = 75 % |
@@ -36,7 +37,12 @@ newest key wins, and an older key that is still down comes back.
 | CC 71, on the drum channel | 0-42 = each drum's own noise, 43-84 = always hiss, 85-127 = always metallic |
 | CC 64 | Sustain pedal |
 | Program 0-15 | Waveform (50, 25, 12.5, 75 % pulse) + 4 x envelope (organ, piano, pluck, pad) |
-| CC 120, 121, 123-127, system reset | Sound off, controllers reset, notes off, everything off |
+| CC 120, 121, 123-125, system reset | Sound off, controllers reset, notes off, everything off |
+| CC 126, 127, on the base channel | MULTI, POLY: like button A, but to a known mode |
+| CC 80, on the base channel | Layering in MULTI: the voices that the base channel plays. Add 1 for pulse 1, 2 for pulse 2, 4 for the triangle, 8 for drums. 0 = only pulse 1 |
+
+Layering copies what you play (notes, bend, breath, CC 1, 11 and 64). Sound settings always go to one channel. Changing
+the mode or the layering silences everything.
 
 Times run from 1/60 s at 0 to 8.5 s at 127: 32 = 0.08 s, 64 = 0.4 s, 96 = 1.9 s. They are for a full swing, so a
 decay that stops halfway takes half as long. A program change loads its preset into CC 70, 72, 73, 75 and 79, which you
@@ -87,10 +93,12 @@ The test script downloads the two emulators at fixed versions; they are not part
 ## Playing it in a browser
 
 Open `web/nes-midi.html`: a piano, controls and scopes for each sound channel, drum pads, buttons A, B and Reset, a
-demo and a MIDI file player. "Also on" sends what you play to more than one channel, which MIDI itself cannot do. It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
-A real MIDI keyboard also works where the browser supports Web MIDI (Chrome and Edge do).
+demo and a MIDI file player. "Also on" sends what you play to more than one channel. It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
+Connect MIDI works where the browser supports Web MIDI (Chrome, Edge, Firefox and Dia do, Safari does not). It listens to MIDI
+keyboards, and if the real board is plugged in over USB, it loads the board's saved settings and then controls the board. The page's
+own sound is off while a board is connected; Page sound turns it on. The [Pico](../pico/README.md) carries a copy of this page.
 
-After changing the program, run `make test` and then `web/build.sh`, which rebuilds the page and compares its sound with
+After changing the program, run `make test` and then `web/build.sh` and `../pico/build.sh`. The first rebuilds the page and compares its sound with
 the native emulator. It needs [uv](https://docs.astral.sh/uv/), which fetches the zig compiler. Edit `web/page.html` and
 `web/machine.js`, not `web/nes-midi.html`.
 

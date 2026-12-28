@@ -196,6 +196,17 @@ check('MULTI: twelve keys held at once', [round(r.pitch(0, S + 165 + i * 20)) fo
 r = Run('multi_pedal', press(S) + [on(S + 100, 60), cc(S + 110, 64, 127), off(S + 120, 60), cc(S + 250, 64, 0)], .8)
 check('MULTI: sustain pedal', r.vol(0, S + 240) > 0 and r.vol(0, S + 350) == 0)
 
+r = Run('layer', press(S) + [cc(S + 100, 80, 6), on(S + 110, 60), cc(S + 150, 2, 40), bend(S + 200, 16383), cc(S + 250, 70, 0), off(S + 300, 60), on(S + 350, 67, 100, 1), cc(S + 400, 80, 0), on(S + 410, 50),
+        cc(S + 500, 80, 15), on(S + 510, 60), on(S + 540, 64), off(S + 570, 64), off(S + 600, 60)], 1.2)
+lay = lambda ms: [round(r.pitch(v, ms)) if r.vol(v, ms) else 0 for v in range(3)]
+got = [lay(S + t) for t in (140, 240, 390, 450, 535, 565, 595, 680)]
+check('CC 80: the base channel plays several parts', got == [[0, 60, 60], [0, 62, 62], [0, 69, 0], [50, 0, 0], [60] * 3, [64] * 3, [60] * 3, [0] * 3], got)
+check('  breath is layered, sound settings are not', r.vol(1, S + 190) == 5 and r.regs(S + 290)[0x4004] >> 6 == 2 and r.vol(3, S + 515) > 0, (r.vol(1, S + 190), r.regs(S + 290)[0x4004] >> 6))
+r = Run('modes', [cc(S, 126, 0), on(S + 20, 60), on(S + 30, 64, 100, 1), cc(S + 60, 126, 0, 1), cc(S + 100, 127, 0), on(S + 120, 60), on(S + 121, 64), on(S + 122, 67), cc(S + 160, 127, 0)], .8)
+got = [r.sounding(S + t) for t in (50, 98, 150, 250)]; check('CC 126 and 127: MULTI and POLY', got == [[60, 64], [60], [60, 64, 67], []], got)
+r = Run('depth', [cc(S, 77, 60), on(S + 5, 69), cc(S + 6, 121, 0), cc(S + 1000, 1, 127)], 2.2)
+ps = [[abs(r.pitch(0, S + t + i * 4) - 69) for i in range(230)] for t in (30, 1050)]; check('CC 77: vibrato depth, adds to the mod wheel', .17 < max(ps[0]) < .3 and .4 < max(ps[1]) < .55, [round(max(p), 2) for p in ps])
+
 # ---- stopping stuck notes
 for name, msg in (('all notes off', cc(S + 50, 123, 0)), ('all sound off', cc(S + 50, 120, 0)), ('system reset', (S + 50, 'midi', 0xFF))):
     r = Run('stop', [on(S, 60), on(S + 1, 64), on(S + 2, 67), msg], .6); check(name, r.sounding(S + 45) != [] and r.sounding(S + 150) == [])
@@ -253,7 +264,7 @@ l = latency([cc(S, 1, 127)]); check('note reaches the sound chip quickly', l < 5
 
 random.seed(9); junk = [(S + i * .32, 'midi', random.choice([random.randrange(256), random.randrange(128), 0x90, 0xE0, 0xB0])) for i in range(8000)]
 e = S + 2600
-r = Run('junk', junk + press(e) + press(e + 200) + [cc(e + 400, 7, 127), (e + 402, 'midi', 0xC0, 0), on(e + 410, 69, 127)], (e + 600) / 1000)
+r = Run('junk', junk + press(e) + press(e + 200) + sorted([cc(e + 396, 127, 0), cc(e + 398, 80, 0), cc(e + 399, 77, 0), *tuning(e + 390, 8192), cc(e + 400, 7, 127), (e + 402, 'midi', 0xC0, 0), on(e + 410, 69, 127)], key=lambda x: x[0]), (e + 600) / 1000)
 check('8000 random bytes do not crash it', r.clean and r.sounding(e + 500) == [69] and abs(r.pitch(0, e + 500) - 69) < .1)
 
 # ---- self-tests for bringing up the board

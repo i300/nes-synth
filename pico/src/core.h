@@ -21,6 +21,29 @@ static inline void ring_put(ring_t *r, uint8_t v) { r->buf[r->head++] = v; }
 static inline uint8_t ring_get(ring_t *r) { return r->buf[r->tail++]; }
 void ring_all_off(ring_t *r);     // drops what is waiting, then silences all 16 channels
 
+// ---- the sound settings that came over USB, kept so that they are back at the next power-up
+// One row per MIDI channel, 0xFF = never set. The order is that of the table in core.c.
+enum { S_PROGRAM, S_MODE, S_BEND_RANGE, S_TUNE, S_TUNE_LOW, S_CONTROLS, S_COUNT = 16 };
+typedef struct { uint8_t v[16][S_COUNT]; } settings_t;
+typedef struct { uint8_t low[16], high[16]; } rpn_t;            // parameter number each channel has selected
+void settings_clear(settings_t *s, rpn_t *r);
+bool settings_watch(settings_t *s, rpn_t *r, const uint8_t *message, int n);     // true = a setting changed
+// Gives the settings back as MIDI messages, one per call. Start with *pos = 0. Returns the length, 0 = all done.
+int settings_message(const settings_t *s, int *pos, uint8_t out[3]);
+
+// They are saved in turn in 16 slots over two flash sectors, so a power cut while saving leaves the older copy
+#define SLOT_SIZE 512
+#define SLOTS 16
+#define SLOTS_PER_SECTOR 8
+int slot_newest(const uint8_t *area, settings_t *s, uint32_t *number);           // -1 = none
+int slot_next(const uint8_t *area, int newest);                                  // first in its sector: erase that first
+void slot_fill(uint8_t slot[SLOT_SIZE], const settings_t *s, uint32_t number);
+
+// The web page asks for the settings with BF 77 7F. The answer is the messages above, then BF 77 01.
+#define ASK_CONTROL 119
+#define ASK_VALUE 127
+#define ANSWER_END 1
+
 // ---- writing the SST39SF010A
 typedef struct {
     void (*reset)(bool low);      // Q3: hold the NES CPU in reset, which makes it let go of the bus

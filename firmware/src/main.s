@@ -49,6 +49,9 @@ d1:       .res 1
 d2:       .res 1
 part:     .res 1
 mode:     .res 1        ; 0 = POLY, 1 = MULTI
+route:    .res 1        ; MULTI: parts that the base channel plays, one bit each, 0 = just part 0
+r1:       .res 1        ; the message while it goes to several parts
+r2:       .res 1
 base:     .res 1        ; channel switch, 0-15
 snd_on:   .res 1        ; shadow of SND_EN
 led_time: .res 1
@@ -88,6 +91,7 @@ pt_atk:   .res 4        ; envelope as MIDI values: times index the rate table,
 pt_dec:   .res 4
 pt_slev:  .res 4        ; the level is half of v_env
 pt_rel:   .res 4
+pt_depth: .res 4        ; CC 77, added to the mod wheel
 pt_speed: .res 4        ; vibrato phase step per tick
 pt_phase: .res 4
 pt_sus:   .res 4
@@ -342,6 +346,8 @@ uart_ok:
   lda #0
   sta pt_tunl, x
   sta pt_tunh, x
+  sta pt_depth, x
+  sta route
   jsr set_program
   lda #$FF
   sta v_hi, x
@@ -483,6 +489,42 @@ dispatch:
   bcc :+
   rts
 : tax
+  bne @ours
+  lda route
+  beq @ours
+  lda status            ; playing goes to all the parts in route, sound settings only to part 0
+  and #$F0
+  cmp #$B0
+  bne :++
+  lda d1
+  ldy #playing_end - playing - 1
+: cmp playing, y
+  beq @all
+  dey
+  bpl :-
+  bmi @ours
+: cmp #$C0
+  beq @ours
+@all:
+  lda d1
+  sta r1
+  lda d2
+  sta r2
+  ldx #3
+@next:
+  stx part
+  lda bits, x
+  and route
+  beq :+
+  lda r1                ; note off changes d1 and d2
+  sta d1
+  lda r2
+  sta d2
+  jsr @ours
+: ldx part
+  dex
+  bpl @next
+  rts
 @ours:
   stx part
   lda #4
@@ -760,6 +802,10 @@ stack_remove_a:
   iny
   bne @move
 
+bits:    .byte 1, 2, 4, 8
+playing: .byte 1, 2, 11, 64, 120, 121, 123, 124, 125
+playing_end:
+
 ; ================================================================ controllers (X = part)
 control:
   lda d1
@@ -791,8 +837,9 @@ control:
   cmp #80
   bcs :+
   jmp sound_control
-:
-  cmp #98
+: bne :+
+  jmp set_route
+: cmp #98
   bcc @ret
   cmp #102
   bcc :+
@@ -874,6 +921,18 @@ pedal_up:
 : dey
   bpl @next
   rts
+; CC 80 on the base channel: which parts it plays in MULTI
+set_route:
+  cpx #0
+  bne :+
+  tya
+  and #$0F
+  cmp route
+  beq :+
+  sta route
+  jmp panic             ; key-up messages would not reach the old parts
+: rts
+
 ; Sound controllers 70-79. They stay through a controller reset; a program change loads 70, 72, 73, 75, 79.
 sound_control:
   cmp #73
@@ -895,6 +954,9 @@ sound_control:
   and #$C0
   sta pt_duty, x
   rts
+: cmp #77
+  bne :+
+  sty pt_depth, x
 : cmp #76
   bne :++
   lda #104              ; vibrato speed: 64 = 26 a tick = 6.1 Hz
@@ -928,6 +990,16 @@ control_modes:
   beq @silence
   cmp #123
   bcc @ret2
+  cmp #126              ; on the base channel: 126 = MULTI, 127 = POLY
+  bcc :+
+  cpx #0
+  bne :+
+  eor #$7F              ; 126 -> 1, 127 -> 0
+  cmp mode
+  beq :+
+  sta mode
+  jmp panic
+:
   lda #RELEASE          ; 123-127: all notes off
   bne @all
 @silence:
@@ -1079,8 +1151,12 @@ set_offset:
   adc pt_tunh, x
   sta pt_offh, x
   lda pt_mod, x
+  clc
+  adc pt_depth, x
   beq @ret
-  sta mb
+  bpl :+
+  lda #127
+: sta mb
   lda pt_phase, x
   lsr
   lsr

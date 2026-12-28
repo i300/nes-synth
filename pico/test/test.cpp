@@ -77,5 +77,32 @@ int main(int argc, char **argv) {
     check("USB note A4 sounds", (b.regs[0] & 15) > 0 && fabs(hz - 440) < 2, s);
     ring_t q = {}; ring_all_off(&q); while (!ring_empty(&q)) b.midi(b.now(), ring_get(&q), false);
     run(1); check("silent after unplugging", (b.regs[0] & 15) == 0);
+
+    // settings: what came over USB is saved, and sets up a synth that was just switched on
+    settings_t set; rpn_t rpn; settings_clear(&set, &rpn);
+    auto watch = [&](B v) { int k = v.size(); v.resize(3); return settings_watch(&set, &rpn, v.data(), k); };
+    auto all = [](const settings_t &s) { std::vector<B> v; int at = 0, n; uint8_t m[3]; while ((n = settings_message(&s, &at, m))) v.push_back(B(m, m + n)); return v; };
+    check("nothing set, nothing sent", all(set).empty());
+    check("notes, breath, pedal and mod wheel are not settings", !watch({0x90, 60, 1}) && !watch({0xB0, 2, 9}) && !watch({0xB0, 64, 127}) && !watch({0xB0, 1, 9}) && !watch({0xE0, 1, 9}) && !watch({0xFF}) && all(set).empty());
+    check("a change counts once", watch({0xB0, 73, 90}) && !watch({0xB0, 73, 90}) && watch({0xB0, 73, 91}));
+    watch({0xC0, 6}); check("a program replaces the envelope settings before it", all(set) == std::vector<B>{{0xC0, 6}});
+    watch({0xB0, 126, 0}); watch({0xB3, 127, 0}); watch({0xB0, 126, 0}); check("only the last mode is kept", all(set) == std::vector<B>{{0xB0, 126, 0}, {0xC0, 6}});
+    for (auto &m : std::vector<B>{{0xB0, 80, 5}, {0xB2, 101, 0}, {0xB2, 100, 1}, {0xB2, 6, 43}, {0xB2, 38, 64}, {0xB2, 100, 127}, {0xB2, 6, 1}, {0xB0, 101, 0}, {0xB0, 100, 0}, {0xB0, 6, 12}, {0xB0, 79, 32}, {0xB0, 75, 0}, {0xB3, 74, 96}}) watch(m);
+    std::vector<uint8_t> area(SLOTS * SLOT_SIZE); for (auto &x : area) x = rand();
+    settings_t back; uint32_t number; int at = slot_newest(area.data(), &back, &number); check("random flash holds no settings", at == -1);
+    auto save = [&](const settings_t &s, bool cut) { at = slot_next(area.data(), at); if (at % SLOTS_PER_SECTOR == 0) memset(&area[at / SLOTS_PER_SECTOR * 4096], 0xFF, 4096);
+        uint8_t d[SLOT_SIZE]; slot_fill(d, &s, ++number); for (int i = 0; i < (cut ? 100 : SLOT_SIZE); i++) { good &= area[at * SLOT_SIZE + i] == 0xFF; area[at * SLOT_SIZE + i] = d[i]; } };
+    good = true; bool kept = true;
+    for (int i = 0; i < 100; i++) {
+        settings_t s = set; s.v[9][S_PROGRAM] = i; bool cut = i % 7 == 6; save(s, cut);
+        at = slot_newest(area.data(), &back, &number); kept &= back.v[9][S_PROGRAM] == (cut ? i - 1 : i);   // as after a power-up
+    }
+    check("100 saves: always into erased flash", good); check("the newest copy wins, also after a power cut while saving", kept);
+    back.v[9][S_PROGRAM] = 0xFF; check("saved and loaded unchanged", !memcmp(&back, &set, sizeof set));
+    b.reset(); run(.3); long bytes = 0; for (auto &m : all(back)) for (uint8_t v : m) { b.midi(b.now(), v, false); bytes++; }
+    run(.4); play({0x09, 0x90, 69, 127}); run(.3);
+    auto note = [&](int v) { int per = b.regs[4 * v + 2] | (b.regs[4 * v + 3] & 7) << 8; return 69 + 12 * log2(b.hz / (v == 2 ? 32 : 16) / (per + 1) / 440); };
+    snprintf(s, sizeof s, "%ld bytes, pulse 1 volume %d, triangle %.2f", bytes, b.regs[0] & 15, note(2));
+    check("a restarted synth is set up again: layering, sustain, wave, tuning", (b.regs[0] & 15) == 4 && b.regs[0] >> 6 == 0 && (b.regs[4] & 15) == 0 && b.regs[0x15] & 4 && fabs(note(0) - 69) < .1 && fabs(note(2) - 68.68) < .1, s);
     printf("\n%d of %d checks passed\n", count - failed, count); return failed != 0;
 }

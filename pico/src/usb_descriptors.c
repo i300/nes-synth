@@ -1,4 +1,4 @@
-// What the computer sees: one class-compliant USB MIDI device, so no driver is needed.
+// What the computer sees: a class-compliant USB MIDI device and a small read-only drive. Neither needs a driver.
 #include <string.h>
 #include "pico/unique_id.h"
 #include "tusb.h"
@@ -6,14 +6,14 @@
 // 0xCAFE is TinyUSB's test vendor id. Fine for your own use; a product for sale needs its own.
 static const tusb_desc_device_t device = {
     .bLength = sizeof(tusb_desc_device_t), .bDescriptorType = TUSB_DESC_DEVICE, .bcdUSB = 0x0200,
-    .bMaxPacketSize0 = CFG_TUD_ENDPOINT0_SIZE, .idVendor = 0xCAFE, .idProduct = 0x4E45, .bcdDevice = 0x0100,
+    .bMaxPacketSize0 = CFG_TUD_ENDPOINT0_SIZE, .idVendor = 0xCAFE, .idProduct = 0x4E45, .bcdDevice = 0x0200,
     .iManufacturer = 1, .iProduct = 2, .iSerialNumber = 3, .bNumConfigurations = 1 };
 uint8_t const *tud_descriptor_device_cb(void) { return (uint8_t const *)&device; }
 
-enum { ITF_MIDI, ITF_MIDI_STREAMING, ITF_COUNT };
+enum { ITF_MIDI, ITF_MIDI_STREAMING, ITF_DRIVE, ITF_COUNT };
 static const uint8_t configuration[] = {
-    TUD_CONFIG_DESCRIPTOR(1, ITF_COUNT, 0, TUD_CONFIG_DESC_LEN + TUD_MIDI_DESC_LEN, 0, 500),   // the board may draw 500 mA
-    TUD_MIDI_DESCRIPTOR(ITF_MIDI, 0, 0x01, 0x81, 64) };
+    TUD_CONFIG_DESCRIPTOR(1, ITF_COUNT, 0, TUD_CONFIG_DESC_LEN + TUD_MIDI_DESC_LEN + TUD_MSC_DESC_LEN, 0, 500),   // the board may draw 500 mA
+    TUD_MIDI_DESCRIPTOR(ITF_MIDI, 0, 0x01, 0x81, 64), TUD_MSC_DESCRIPTOR(ITF_DRIVE, 0, 0x02, 0x82, 64) };
 uint8_t const *tud_descriptor_configuration_cb(uint8_t index) { (void)index; return configuration; }
 
 uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {

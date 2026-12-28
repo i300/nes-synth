@@ -16,8 +16,9 @@ for i in range(0, len(raw), 512):
 first, last = min(flash), max(flash) + 256
 image = b''.join(flash.get(a, b'\xff' * 256) for a in range(first, last, 256))
 check('program for the RP2350, starts at the flash start', first == 0x10000000, '%d KB' % (len(image) // 1024))
-check('does not touch the update record', last < 0x10000000 + 4 * 1024 * 1024 - 8192)
+check('does not touch the update record or the saved settings', last < 0x10000000 + 4 * 1024 * 1024 - 4 * 4096)
 check('contains the current firmware/nes-midi.bin', read('..', 'firmware', 'nes-midi.bin') in image)
+check('contains the drive with the current web page', read('build', 'drive.bin') in image and read('..', 'firmware', 'web', 'nes-midi.html') in image)
 
 # ---- USB descriptors, from the compiled program
 dump = subprocess.run([os.path.join(P, 'tools/gcc/bin/arm-none-eabi-nm'), os.path.join(P, 'build/pico/nes-midi.elf')], capture_output=True, text=True, check=True).stdout
@@ -32,7 +33,8 @@ while i < len(c):
     if t == 0x24 and c[i + 2] in (2, 3) and itf[-1] == (1, 3): jacks += 1
     i += n
 check('configuration is complete, asks for 500 mA', i == len(c) and c[4] == len(itf) and c[8] == 250, '%d bytes' % len(c))
-check('USB MIDI interface with one input and one output', itf == [(1, 1), (1, 3)] and eps == [(1, 2, 64), (0x81, 2, 64)] and jacks == 4)
+check('USB MIDI interface with one input and one output', itf[:2] == [(1, 1), (1, 3)] and eps[:2] == [(1, 2, 64), (0x81, 2, 64)] and jacks == 4)
+check('USB drive interface', itf[2:] == [(8, 6)] and eps[2:] == [(2, 2, 64), (0x82, 2, 64)])
 
 # ---- run the assembled transmitter program, as the PIO would
 src = open(os.path.join(P, 'build/pico/midi_out.pio.h')).read()
