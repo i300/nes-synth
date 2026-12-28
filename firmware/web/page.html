@@ -17,6 +17,7 @@ button,.file{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-
 button:focus-visible,input:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #ff5a5f;outline-offset:2px}
 button[aria-pressed=true],button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .go{background:var(--red);border-color:var(--red);color:#fff}
+[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--c,var(--red));cursor:pointer}
 label.r{display:grid;grid-template-columns:1fr auto;font-size:14px;white-space:nowrap}label.r input{grid-column:1/-1}
@@ -52,7 +53,7 @@ select{font:inherit;min-height:44px;width:100%;border-radius:5px;border:1px soli
 <div class="row"><button id="demo" class="go">Play demo</button><label class="file">Open MIDI file<input id="file" type="file" accept=".mid,.midi" hidden></label><button id="midi">Connect MIDI keyboard</button></div></header>
 <section id="strips" class="band" aria-label="Sound channels"></section>
 <section id="play" class="band" aria-label="Keyboard">
-<div class="row"><div class="row" id="who" role="group" aria-label="What the keyboard plays"></div>
+<div class="row"><div class="row" id="who" role="group" aria-label="What the keyboard plays"></div><div class="row" id="also" role="group" aria-label="Also play on"></div>
 <div class="row"><button id="down" aria-label="Octave down">Octave −</button><button id="up" aria-label="Octave up">Octave +</button></div></div>
 <div id="keys" aria-label="Piano keys"></div>
 <div class="knobs"><label class="r">Velocity<output id="velo"></output><input id="vel" type="range" min="1" max="127"></label>
@@ -86,7 +87,7 @@ const KNOB = { a: ['Attack', 73, time], d: ['Decay', 75, time], s: ['Sustain', 7
   tune: ['Drum pitch', 74, v => { const n = (v >> 2) - 16; return n > 0 ? '+' + n : n < 0 ? '−' + -n : 'Normal'; }] };
 const KNOBS = [['a','d','s','r','mod','speed','vol'],['a','d','s','r','mod','speed','vol'],['d','s','mod','speed'],['tune','vol']];
 const CCS = { 1: 'vibrato', 2: 'breath', 7: 'volume', 11: 'expression', 64: 'sustain pedal', 70: 'pulse width', 71: 'noise type', 72: 'release', 73: 'attack', 74: 'drum pitch', 75: 'decay', 76: 'vibrato speed', 79: 'sustain level' };
-const S = { who: 'poly', tune: 440, base: 48, vel: 100, loud: 70, mute: [0,0,0,0], ch: [0,1,2,3].map(i => (i < 3 ? { duty: i === 1 ? 1 : 2, vol: 127, mod: 0, speed: 64 } : { vol: 127, tune: 64, metal: 0 })) };
+const S = { who: 'poly', also: [], tune: 440, base: 48, vel: 100, loud: 70, mute: [0,0,0,0], ch: [0,1,2,3].map(i => (i < 3 ? { duty: i === 1 ? 1 : 2, vol: 127, mod: 0, speed: 64 } : { vol: 127, tune: 64, metal: 0 })) };
 
 // ---- emulated board: runs in the audio thread
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -136,7 +137,10 @@ const gains = () => S.mute.map(m => m ? 0 : 1);
 
 // ---- MIDI to the board. POLY: keys on channel 1, drums on 10. MULTI: channels 1-4
 const multi = () => S.who !== 'poly';
-const keyCh = () => multi() ? +S.who : 0, drumCh = () => multi() ? 3 : 9;
+const drumCh = () => multi() ? 3 : 9;
+const outs = () => multi() ? [+S.who, ...S.also.filter(c => c !== +S.who)] : [0];     // the channels the keyboard plays
+const each = (s, ...d) => { for (const c of outs()) midi(s | c, ...d); };
+const quit = c => midi(0xB0 | c, 64, 0, 123, 0);          // a channel leaves the keyboard: let go of its notes
 const cfg = i => !multi() && i < 3 ? S.ch[0] : S.ch[i];
 function settings(i) {                                    // send one channel's sound settings
   const c = cfg(i), n = multi() ? i : i === 3 ? 9 : 0; quiet = performance.now() + 250;
@@ -148,21 +152,23 @@ function tuning() {                                       // MIDI fine tuning: 8
   const v = Math.max(0, Math.min(16383, Math.round(8192 + 1200 * Math.log2(S.tune / 440) * 81.92)));
   for (const c of multi() ? [0, 1, 2] : [0]) midi(0xB0 | c, 101, 0, 100, 1, 6, v >> 7, 38, v & 127, 101, 127, 100, 127);
 }
-function all() { tuning(); for (const i of multi() ? [0,1,2,3] : [0,3]) settings(i); midi(0xB0 | keyCh(), 64, $('sus').getAttribute('aria-pressed') === 'true' ? 127 : 0); }
+function all() { tuning(); for (const i of multi() ? [0,1,2,3] : [0,3]) settings(i); pedal(); }
+const pedal = () => each(0xB0, 64, $('sus').getAttribute('aria-pressed') === 'true' ? 127 : 0);
 function press(bit) { tell({ send: [[0, 'buttons', bit], [.06, 'buttons', 0], [.12, 'buttons', 0]] }); }
 let wait = 0;
 function choose(w) {
-  if (w !== S.who) release();
-  S.who = w; quiet = performance.now() + 600; draw(); power();   // quiet: let the board catch up before copying its settings
+  const old = multi() ? outs() : []; if (w !== S.who) release();
+  S.who = w; if (multi()) { for (const c of old) if (!outs().includes(c)) quit(c); if (old.length) pedal(); }
+  quiet = performance.now() + 600; draw(); power();   // quiet: let the board catch up before copying its settings
   const want = multi() ? 1 : 0;
   if (want !== expect) { expect = want; const at = Math.max(0, wait - performance.now()) / 1000; wait = performance.now() + at * 1000 + 140;
     tell({ send: [[at, 'buttons', 1], [at + .06, 'buttons', 0]] }); }
 }
 let blown = false;                                        // a wind controller set the loudness: undo that before other notes
 function unblow() { if (!blown) return; blown = false; for (const c of [0, 1, 2, 3]) midi(0xB0 | c, 121, 0); all(); }
-const held = new Map();                                   // who holds it -> [channel, note]
-function on(id, n, ch = keyCh(), v = S.vel) { if (n < 0 || n > 127) return; off(id); power(); if (ch !== drumCh()) unblow(); held.set(id, [ch, n]); midi(0x90 | ch, n, v); mark(); }
-function off(id) { const h = held.get(id); if (!h) return; held.delete(id); if (![...held.values()].some(x => x[0] === h[0] && x[1] === h[1])) midi(0x80 | h[0], h[1], 0); mark(); }
+const held = new Map();                                   // who holds it -> [channels, note]
+function on(id, n, ch, v = S.vel) { if (n < 0 || n > 127) return; off(id); power(); if (ch == null) unblow(); const to = ch == null ? outs() : [ch]; held.set(id, [to, n]); for (const c of to) midi(0x90 | c, n, v); mark(); }
+function off(id) { const h = held.get(id); if (!h) return; held.delete(id); for (const c of h[0]) if (![...held.values()].some(x => x[0].includes(c) && x[1] === h[1])) midi(0x80 | c, h[1], 0); mark(); }
 function release() { for (const id of [...held.keys()]) off(id); }
 
 // ---- what the sound registers say
@@ -223,9 +229,12 @@ ${i < 3 ? `<select id="e${i}" aria-label="${t} envelope">${ENV.map((e, k) => `<o
 ${i === 3 ? `<select id="metal" aria-label="Noise type">${METAL.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>` : ''}
 <div class="sl">${KNOBS[i].map(k => `<label class="r${k === 'vol' || i === 3 ? ' w' : ''}">${KNOB[k][0]}<output id="o_${k}${i}"></output><input type="range" min="0" max="127" data-k="${k}" data-i="${i}" aria-label="${t} ${KNOB[k][0].toLowerCase()}"></label>`).join('')}</div>
 ${i === 2 ? '<p class="note">The NES triangle has no volume control, only on and off. With sustain at 0, a note stops when its decay ends.</p>' : ''}</div>`).join('');
+$('also').innerHTML = 'Also on ' + WHO.slice(1).map(([v, t]) => `<button data-also="${v}">${t}</button>`).join('');
 $('who').innerHTML = WHO.map(([v, t]) => `<button data-who="${v}">${t}</button>`).join('');
 function draw() {
   for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', b.dataset.who === S.who);
+  $('also').hidden = !multi();
+  for (const b of document.querySelectorAll('[data-also]')) { b.hidden = b.dataset.also === S.who; b.setAttribute('aria-pressed', S.also.includes(+b.dataset.also)); }
   for (let i = 0; i < 4; i++) {
     const c = cfg(i); $('m' + i).setAttribute('aria-pressed', !!S.mute[i]); $('m' + i).textContent = S.mute[i] ? 'Muted' : 'Mute';
     if (i < 3) { const p = preset(c.env), e = $('e' + i), own = !Object.keys(p).every(k => p[k] === c[k]); e.options[4].hidden = !own; e.value = own ? 4 : c.env; }
@@ -267,6 +276,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest?.('[d
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button'); if (!b) return;
   if (b.dataset.who) choose(b.dataset.who);
+  else if (b.dataset.also) { const c = +b.dataset.also; release(); if (S.also.includes(c)) { S.also = S.also.filter(x => x !== c); quit(c); } else { S.also.push(c); pedal(); } draw(); }
   else if (b.dataset.w) { const [i, p] = b.dataset.w.split(',').map(Number), c = cfg(i); c.duty = p; cc(i, 70, p * 32 + 16); draw(); }
   else if (b.dataset.p && e.detail === 0) { on('c', +b.dataset.p, drumCh(), 120); off('c'); }     // pressed with Enter or Space
   else if (/^m\d$/.test(b.id)) { const i = +b.id[1]; S.mute[i] ^= 1; tell({ gain: gains() }); draw(); }
@@ -279,10 +289,10 @@ $('vel').oninput = e => { S.vel = +e.target.value; draw(); };
 const retune = v => { S.tune = v; tuning(); draw(); };
 $('tune').oninput = e => retune(+e.target.value); $('t440').onclick = () => retune(440);
 $('loud').oninput = e => { S.loud = +e.target.value; tell({ volume: S.loud / 100 }); draw(); };
-const bend = x => { midi(0xE0 | keyCh(), x & 127, x >> 7); const t = (x - 8192) / 4096; $('bendo').textContent = Math.abs(t) < .01 ? '0' : (t > 0 ? '+' : '−') + Math.abs(t).toFixed(1) + ' semitones'; };
+const bend = x => { each(0xE0, x & 127, x >> 7); const t = (x - 8192) / 4096; $('bendo').textContent = Math.abs(t) < .01 ? '0' : (t > 0 ? '+' : '−') + Math.abs(t).toFixed(1) + ' semitones'; };
 $('bend').oninput = e => bend(+e.target.value);
 for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) $('bend').addEventListener(t, () => { $('bend').value = 8192; bend(8192); });
-$('sus').onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); midi(0xB0 | keyCh(), 64, v ? 127 : 0); };
+$('sus').onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); pedal(); };
 function hush() { held.clear(); mark(); for (const c of [0, 1, 2, 3, 9]) midi(0xB0 | c, 120, 0); }
 $('panic').onclick = () => { stop(); hush(); };
 $('ba').onclick = () => { release(); power(); quiet = performance.now() + 600; press(1); }; $('bb').onclick = () => { power(); press(2); };
@@ -354,7 +364,7 @@ else {
         const list = [...a.inputs.values()]; say(list.length ? 'Listening to ' + list.map(i => i.name).join(', ') : 'No MIDI keyboard found. Plug one in.');
         for (const i of list) i.onmidimessage = ({ data: [s, ...d] }) => {
           if (s >= 0xF0) return; const k = s >> 4; if (k === 11 && d[0] === 2) blown = true;
-          midi(s & 0xF0 | ((s & 15) === 9 ? drumCh() : keyCh()), ...d);
+          if ((s & 15) === 9) midi(s & 0xF0 | drumCh(), ...d); else if (k !== 10 && k !== 13) each(s & 0xF0, ...d);     // the synth ignores aftertouch, so save the cable time
           say('Received: ' + (k === 9 && d[1] ? 'note ' + name(d[0]) + ', velocity ' + d[1] : k < 10 ? 'note ' + name(d[0]) + ' off' : k === 11 ? (CCS[d[0]] || 'controller') + ' (CC ' + d[0] + ') ' + d[1]
             : k === 10 || k === 13 ? 'aftertouch ' + d[d.length - 1] + ' (not used by the synth)' : k === 12 ? 'program ' + d[0] : 'pitch bend ' + (d[0] + d[1] * 128 - 8192)));
         };

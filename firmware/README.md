@@ -87,7 +87,7 @@ The test script downloads the two emulators at fixed versions; they are not part
 ## Playing it in a browser
 
 Open `web/nes-midi.html`: a piano, controls and scopes for each sound channel, drum pads, buttons A, B and Reset, a
-demo and a MIDI file player. It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
+demo and a MIDI file player. "Also on" sends what you play to more than one channel, which MIDI itself cannot do. It runs `nes-midi.bin` on the same emulated board as the tests, compiled to WebAssembly.
 A real MIDI keyboard also works where the browser supports Web MIDI (Chrome and Edge do).
 
 After changing the program, run `make test` and then `web/build.sh`, which rebuilds the page and compares its sound with
