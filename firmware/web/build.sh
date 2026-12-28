@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compiles the emulated board to WebAssembly and packs it with nes-midi.bin into web/nes-midi.html.
-# Needs: make test (fetches the emulator cores) and uv, which supplies the zig compiler.
+# Needs: make test (fetches the emulator cores), uv, which supplies the zig compiler, and Node, which fetches React and Materia UI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 B=build; G=$B/emulators/gme/gme
@@ -9,5 +9,6 @@ if [ ! -f $B/board.wasm ] || [ -n "$(find web/wasm.cpp test/board.h test/uart165
         -fno-exceptions -fno-rtti -Itest -I$B/emulators/chips -I$G -o $B/board.wasm \
         web/wasm.cpp $G/Nes_Apu.cpp $G/Nes_Oscs.cpp $G/Blip_Buffer.cpp
 fi
+(cd web; [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-fund --no-audit; node bundle.mjs)
 python3 web/pack.py
 node web/test_wasm.js

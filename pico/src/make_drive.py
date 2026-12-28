@@ -6,8 +6,8 @@ usage: make_drive.py PAGE.html OUT.bin OUT.h
 import struct, sys
 page = open(sys.argv[1], 'rb').read()
 NAME, SHORT, LABEL = 'NES MIDI Synth.html', b'NESMIDI HTM', b'NES SYNTH  '
-SECTORS, CLUSTER, FATS, ROOT = 2048, 1, 2, 16                    # 1 MB; 512 bytes per cluster; 16 root entries = 1 sector
-FAT = 6                                                         # sectors per table: 12 bits for each cluster
+SECTORS, CLUSTER, FATS, ROOT = 4096, 1, 2, 16                    # 2 MB; 512 bytes per cluster; 16 root entries = 1 sector
+FAT = 12                                                        # sectors per table: 12 bits for each cluster
 data = 1 + FATS * FAT + 1; clusters = SECTORS - data
 assert clusters < 4085 and (clusters + 2) * 3 / 2 <= FAT * 512 and len(page) <= clusters * 512, 'the page does not fit'
 DATE, TIME = (2026 - 1980) << 9 | 1 << 5 | 1, 0

@@ -99,8 +99,18 @@ keyboards, and if the real board is plugged in over USB, it loads the board's sa
 own sound is off while a board is connected; Page sound turns it on. The [Pico](../pico/README.md) carries a copy of this page.
 
 After changing the program, run `make test` and then `web/build.sh` and `../pico/build.sh`. The first rebuilds the page and compares its sound with
-the native emulator. It needs [uv](https://docs.astral.sh/uv/), which fetches the zig compiler. Edit `web/page.html` and
-`web/machine.js`, not `web/nes-midi.html`.
+the native emulator. It needs [uv](https://docs.astral.sh/uv/), which fetches the zig compiler. It also needs
+[Node](https://nodejs.org), which fetches React and [Materia UI](https://www.materia-ui.com/). Do not edit `web/nes-midi.html`; edit these:
+
+| File in `web/` | Contents |
+|---|---|
+| `app.jsx`, `app.css` | The looks, made of Materia UI components |
+| `engine.js` | What the controls do: MIDI, songs, the link to the real board |
+| `machine.js` | The emulated board in the audio thread |
+
+The page is one file and loads nothing from the internet. Materia UI's hand pointer, slider thumb and menu sounds come from
+Final Fantasy VII, so `bundle.mjs` leaves them out and `app.css` has our own drawings instead. Its font, Reactor7, is licensed for
+**non-commercial use only** (CC BY-NC-SA 3.0): replace `--mako-font` before selling anything that contains the page.
 
 **Online:** `.github/workflows/pages.yml` puts the page on GitHub Pages whenever a changed `web/nes-midi.html` reaches `main`. Turn it on
 once in the repository's Settings, Pages, Source: GitHub Actions. The workflow does not build the page, so commit the built file.

@@ -1,0 +1,46 @@
+/* Our own pointer and slider thumb. The library's are cut out of Final Fantasy VII, so bundle.mjs leaves them out */
+:root{
+  --mako-cursor-url:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23101228' d='M0 2h2V1h5V0h4v2h6v1h1v2h-1v1h-5v3h-1v2h-1v1H2v-1H0z'/%3E%3Cpath fill='%23f0f0f4' d='M1 3h2V2h5V1h2v2h7v2h-7v1h1v2h-1v2H9v1H3v-1H1z'/%3E%3Cpath fill='%239a9cb0' d='M6 5h4v1H6zM6 7h4v1H6zM6 9h3v1H6zM1 9h2v1H1z'/%3E%3C/svg%3E");
+  --mako-slider-thumb-url:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23585a78' d='M0 0h8v12H0z'/%3E%3Cpath fill='%23f0f0f4' d='M0 0h7v11H0z'/%3E%3Cpath fill='%23b4b6c8' d='M1 1h6v10H1z'/%3E%3Cpath fill='%23585a78' d='M3 3h2v6H3z'/%3E%3C/svg%3E");
+  --mako-font-size:24px;--mako-ink-muted:#a4a6c0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-x:clip}
+#app{max-width:1320px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+main{display:flex;flex-direction:column;gap:12px}
+h1,h2,p{margin:0;font-weight:400}h1{font-size:40px;line-height:1}h2{font-size:28px;color:var(--c)}
+[hidden]{display:none!important}
+.mako-button,.mako-toggle,.mako-select-trigger{min-height:44px;touch-action:manipulation}
+.mako-button--sm{font-size:24px}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.mako-toggle-group{flex-wrap:wrap;gap:4px 12px}
+.head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:14px 18px}
+.head p{color:#b4b6c8;margin-top:6px}#msg{flex-basis:100%;min-height:22px;color:var(--mako-ink-label)}#msg:empty{display:none}
+.tag,.knob>span{color:var(--mako-ink-label)}
+.channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.channel{display:flex;flex-direction:column;gap:10px;padding:10px 14px 14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+canvas{display:block;width:100%;height:92px;background:#000;border:1px solid #686a8ea6}
+.out{white-space:pre;min-height:22px}
+.waves{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}.waves .mako-toggle{gap:8px;padding-inline:32px 0}
+.waves svg{width:26px;height:12px;fill:none;stroke:currentColor;stroke-width:2;flex:none}.waves .mako-toggle[data-pressed]{color:var(--c)}
+.mako-select-trigger{min-width:0;width:100%}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pads .mako-button{justify-content:center;padding-inline:4px}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.knobs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.knob{display:grid;grid-template-columns:1fr auto;white-space:nowrap}.knob .mako-slider{grid-column:1/-1}.knob .mako-slider-control{height:36px}.wide{grid-column:1/-1}
+.aside{color:#b4b6c8}
+.keyboard{display:flex;flex-direction:column;gap:12px;padding:12px 16px 14px}
+#keys{position:relative;height:clamp(150px,20vw,210px);touch-action:none;user-select:none;-webkit-user-select:none;background:#000;border:2px solid var(--mako-border-light);border-radius:var(--mako-radius);overflow:hidden}
+#keys i{position:absolute;top:0;height:100%;background:#e8e8f0;border:1px solid #44466c;border-top:0;font-style:normal;color:#44466c;text-shadow:none;display:flex;align-items:end;justify-content:center;padding-bottom:6px;cursor:pointer}
+#keys i.b{height:61%;background:#101228;color:#d8d8e4;z-index:1;border-color:#000}
+#keys i.d{filter:brightness(.8)}#keys i.on{background:var(--k);color:#000}
+.board{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;padding:14px 18px}
+.led{display:inline-flex;gap:8px;align-items:center}.led b{width:14px;height:14px;background:#1c1e38;border:1px solid #989aa8}.led b.on{background:var(--l);box-shadow:0 0 9px 1px var(--l)}
+#mode{margin-top:6px}
+footer{font:14px/1.5 Menlo,Consolas,monospace;text-shadow:none;color:#b4b6c8;padding:4px 6px}footer a{color:inherit}
+@media(max-width:1100px){.channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.knobs.four{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.channels{grid-template-columns:1fr}h1{font-size:32px}#app{padding:6px}}
+/* What moves all the time gets its own layer; otherwise the browser repaints the windows' gradients 30 times a second */
+canvas,.out,.channel .mako-gauge,#keys,#mode{will-change:transform;contain:paint}
+.channel .mako-gauge-fill--exp{transition:none}
