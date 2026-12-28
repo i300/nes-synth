@@ -46,7 +46,7 @@ Every salvaged chip sits in a socket. The original crystal was lost, so Y1 is a 
 | `hardware/scripts/` | The generators: `gen_schematic.py` defines every connection, `gen_board.py` the placement |
 | `enclosure/stl/` | Print files |
 | `enclosure/enclosure.js` | Every case dimension |
-| `enclosure/nes-midi-enclosure.sc` | The first, plain case. It fits only the rev A board (commit `df51588`) |
+| `enclosure/nes-midi-enclosure.sc` | The first, plain case. It fits only the rev A board (commit `03825c2`) |
 
 The schematic, board and case are generated. An edit made by hand in KiCad or SolidCraft is lost
 the next time the scripts run, so either change the scripts or stop using them from that point on.
