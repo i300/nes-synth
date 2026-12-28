@@ -20,7 +20,7 @@ These system exclusive messages do it without opening the case:
 | Message | Effect |
 |---|---|
 | `F0 7D 4E 45 53 01 F7` | Shows the drive, as the BOOT button does |
-| `F0 7D 4E 45 53 02 F7` | Writes the flash chip again, for example after swapping the chip |
+| `F0 7D 4E 45 53 02 F7` | Writes the flash chip again, for example after swapping the chip. `write-flash-again.syx` holds this message |
 
 The Pico cannot read the flash chip. The synth program therefore adds itself up at power-up: a steady low buzz
 with only the MIDI light on means that it is damaged, and the second message repairs it.

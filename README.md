@@ -38,6 +38,7 @@ Every salvaged chip sits in a socket. The original crystal was lost, so Y1 is a 
 | Path | Contents |
 |---|---|
 | `docs/design.md` | How the circuit works, memory map, jumpers, bring-up, open questions, sources |
+| `docs/test-plan.md` | What to check when the boards arrive, in order |
 | `docs/schematic.pdf` | Schematic |
 | `firmware/` | The program for the CPU, ready to flash (`nes-midi.bin`), its tests and manual |
 | `pico/` | The program for the USB module: USB MIDI and writing the flash |

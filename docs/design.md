@@ -57,13 +57,7 @@ The UART interrupt drives the CPU IRQ. Mask the unused upper bits when reading `
 
 ## First power-up
 
-1. Leave every socket empty. Power from USB-C and check 5 V on the supply pins of each socket.
-2. Fit U8 and Y1, set JP1 to 1-2, and look for 21.477 MHz on TP3.
-3. Fit the logic, RAM, UART, programmed flash and finally the CPU. TP2 should show about 1.79 MHz.
-4. Hold button A while powering up. The firmware then plays only a 440 Hz tone, which tests the CPU, flash and
-   audio before trying MIDI. Its other start-up signals are in [the firmware manual](../firmware/README.md).
-
-The flash must be programmed in an external programmer the first time. The Pico version described next avoids that.
+Follow [the test plan](test-plan.md). It fits the chips in stages, with the NES chips last and the expected reading at each step.
 
 ## How notes reach the CPU
 
