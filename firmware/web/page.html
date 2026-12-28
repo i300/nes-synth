@@ -48,7 +48,7 @@ select{font:inherit;min-height:44px;width:100%;border-radius:5px;border:1px soli
 @media(prefers-reduced-motion:no-preference){button{transition:background .08s}}
 </style></head><body>
 <header class="band"><div><h1>NES MIDI synth</h1><p>The board’s own program, running on an emulated NES CPU in this page. <span id="hint">Starting…</span></p></div>
-<div class="row"><button id="demo" class="go">Play demo</button><label class="file">Open MIDI file<input id="file" type="file" accept=".mid,.midi" hidden></label><button id="midi" hidden>Connect MIDI keyboard</button></div></header>
+<div class="row"><button id="demo" class="go">Play demo</button><label class="file">Open MIDI file<input id="file" type="file" accept=".mid,.midi" hidden></label><button id="midi">Connect MIDI keyboard</button></div></header>
 <section id="strips" class="band" aria-label="Sound channels"></section>
 <section id="play" class="band" aria-label="Keyboard">
 <div class="row"><div class="row" id="who" role="group" aria-label="What the keyboard plays"></div>
@@ -332,8 +332,9 @@ $('file').onchange = async e => {
 };
 // ---- a real MIDI keyboard, where the browser allows it
 const policy = document.permissionsPolicy || document.featurePolicy;
-if (navigator.requestMIDIAccess && (!policy || policy.allowsFeature('midi'))) {
-  $('midi').hidden = false;
+if (!navigator.requestMIDIAccess) $('midi').onclick = () => say('This browser has no MIDI support. Open the page in Chrome, Edge, Firefox or Dia. Safari does not have it.');
+else if (policy && !policy.allowsFeature('midi')) $('midi').onclick = () => say('MIDI is blocked where this page is shown. Open a downloaded copy of the page instead.');
+else {
   $('midi').onclick = async () => {
     power();
     try {
@@ -342,7 +343,7 @@ if (navigator.requestMIDIAccess && (!policy || policy.allowsFeature('midi'))) {
         for (const i of list) i.onmidimessage = ({ data: [s, ...d] }) => { if (s < 0xF0) midi(s & 0xF0 | ((s & 15) === 9 ? drumCh() : keyCh()), ...d); };
       };
       a.onstatechange = hook; hook();
-    } catch { say('The browser did not allow MIDI.'); }
+    } catch { say('The browser did not allow MIDI. Check the site permissions next to the address bar, then try again.'); }
   };
 }
 const boot = d => { if (d && d.ch) Object.assign(S, d, { who: 'poly', ch: S.ch.map((c, i) => ({ ...c, ...d.ch[i] })) }); draw(); piano(); };
